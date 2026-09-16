@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Traffic Escape — Arcade</title>
+  <style>
+    :root{--bg:#0a0b10;--surface:#12141f;--panel:rgba(18,22,36,0.75);--border:rgba(255,255,255,0.07);--text:#e2e8f0;--muted:#64748b;--green:#22c55e;--red:#f43f5e;--yellow:#eab308;--blue:#3b82f6;}
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 40px;background:radial-gradient(circle at 50% 20%,rgba(34,197,94,0.05) 0%,transparent 55%);}
+    .top-nav{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+    .back-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:7px 16px;border-radius:30px;cursor:pointer;font-size:0.82rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(12px);}
+    .back-btn:hover{border-color:var(--green);color:var(--green);}
+    h1{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--green),var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .hud{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-around;backdrop-filter:blur(10px);margin-bottom:14px;}
+    .stat{text-align:center;}
+    .stat-lbl{font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+    .stat-val{font-size:1.1rem;font-weight:800;font-family:monospace;}
+
+    canvas{display:block;border-radius:16px;border:2px solid rgba(34,197,94,0.2);box-shadow:0 0 30px rgba(34,197,94,0.08),0 16px 40px rgba(0,0,0,0.5);}
+
+    .controls{width:100%;max-width:520px;display:flex;gap:8px;margin-top:12px;}
+    .ctrl-btn{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:10px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .2s;}
+    .ctrl-btn:hover{border-color:var(--green);color:var(--green);}
+    .ctrl-btn.primary{background:linear-gradient(135deg,var(--green),#15803d);color:#fff;border:none;}
+
+    .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .overlay.active{opacity:1;pointer-events:auto;}
+    .modal{background:var(--panel);border:1px solid rgba(34,197,94,0.3);border-radius:20px;padding:28px 24px;text-align:center;max-width:300px;}
+    .modal h2{font-size:1.8rem;margin-bottom:8px;}
+    .modal p{color:var(--muted);margin-bottom:20px;font-size:0.88rem;}
+    .modal-btn{background:linear-gradient(135deg,var(--green),#15803d);border:none;color:#fff;padding:12px 28px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;margin-top:8px;}
+    .modal-btn.sec{background:rgba(255,255,255,0.07);border:1px solid var(--border);margin-top:6px;}
+    .diff-group{display:flex;gap:6px;margin-bottom:12px;}
+    .diff-btn{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted);padding:7px;border-radius:8px;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all .2s;}
+    .diff-btn.active{background:rgba(34,197,94,0.15);border-color:var(--green);color:var(--green);}
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="../games-all.html" class="back-btn">← Arcade</a>
+    <h1>🚦 Traffic Escape</h1>
+    <div></div>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><div class="stat-lbl">Score</div><div class="stat-val" id="score-val" style="color:var(--green)">0</div></div>
+    <div class="stat"><div class="stat-lbl">Level</div><div class="stat-val" id="level-val" style="color:var(--yellow)">1</div></div>
+    <div class="stat"><div class="stat-lbl">Lives</div><div class="stat-val" id="lives-val" style="color:var(--red)">❤️❤️❤️</div></div>
+    <div class="stat"><div class="stat-lbl">Best</div><div class="stat-val" id="best-val">0</div></div>
+  </div>
+
+  <canvas id="canvas" width="480" height="360"></canvas>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="pause-btn">⏸ Pause</button>
+    <button class="ctrl-btn primary" id="start-btn">▶ Start</button>
+    <button class="ctrl-btn" id="sound-btn">🔊</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2 id="overlay-title">🚦 Traffic Escape</h2>
+      <p id="overlay-msg">Guide your green car through traffic. Don't crash!</p>
+      <div class="diff-group">
+        <button class="diff-btn active" data-diff="easy">Easy</button>
+        <button class="diff-btn" data-diff="medium">Medium</button>
+        <button class="diff-btn" data-diff="hard">Hard</button>
+      </div>
+      <button class="modal-btn" id="overlay-btn">Start Game</button>
+      <button class="modal-btn sec" onclick="window.location.href='../games-all.html'">← Arcade</button>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// Responsive resize
+function resize() {
+  const maxW = Math.min(window.innerWidth - 20, 520);
+  const scale = maxW / 480;
+  canvas.style.width = (480 * scale) + 'px';
+  canvas.style.height = (360 * scale) + 'px';
+}
+resize(); window.addEventListener('resize', resize);
+
+const DIFFICULTIES = {
+  easy:   { spawnRate: 90, speedMin: 1.2, speedMax: 2.2, lanes: 3 },
+  medium: { spawnRate: 60, speedMin: 1.8, speedMax: 3.2, lanes: 4 },
+  hard:   { spawnRate: 40, speedMin: 2.5, speedMax: 4.5, lanes: 5 }
+};
+
+let diff = 'easy';
+let player, traffic, score, level, lives, best, frame, paused, gameOver, started;
+let muted = false;
+
+const ROAD_Y = 40, ROAD_H = H - 80;
+const CAR_W = 38, CAR_H = 62;
+const TRAFFIC_W = 36, TRAFFIC_H = 58;
+
+const CAR_COLORS = ['#f43f5e','#3b82f6','#a855f7','#f97316','#eab308','#06b6d4','#ec4899'];
+
+function laneY(lane, totalLanes) {
+  const laneH = ROAD_H / totalLanes;
+  return ROAD_Y + lane * laneH + laneH / 2 - TRAFFIC_H / 2;
+}
+
+function initGame() {
+  const cfg = DIFFICULTIES[diff];
+  player = { x: 60, y: H/2 - CAR_H/2, vy: 0, lane: Math.floor(cfg.lanes/2) };
+  traffic = []; score = 0; level = 1; lives = 3; frame = 0;
+  paused = false; gameOver = false;
+  best = parseInt(localStorage.getItem('traffic_best_'+diff)||'0');
+  updateHUD();
+}
+
+function spawnCar() {
+  const cfg = DIFFICULTIES[diff];
+  const lane = Math.floor(Math.random() * cfg.lanes);
+  const speed = cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin);
+  const dir = Math.random() > 0.5 ? 1 : -1; // 1=rightward (from left), -1=leftward (from right)
+  const x = dir > 0 ? W + 20 : -TRAFFIC_W - 20;
+  const color = CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)];
+  traffic.push({ x, y: laneY(lane, cfg.lanes), vx: speed * dir, color, lane });
+}
+
+function updateHUD() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('level-val').textContent = level;
+  document.getElementById('best-val').textContent = best;
+  const h = lives > 0 ? '❤️'.repeat(lives) : '💔';
+  document.getElementById('lives-val').textContent = h;
+}
+
+function drawRoad() {
+  // Road bg
+  ctx.fillStyle = '#1a1c2a';
+  ctx.fillRect(0, ROAD_Y, W, ROAD_H);
+
+  // Lane lines
+  const cfg = DIFFICULTIES[diff];
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([20, 12]);
+  for(let i=1;i<cfg.lanes;i++) {
+    const y = ROAD_Y + (ROAD_H/cfg.lanes)*i;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Road borders
+  ctx.fillStyle = '#0d0f18';
+  ctx.fillRect(0,0,W,ROAD_Y);
+  ctx.fillRect(0,ROAD_Y+ROAD_H,W,H-(ROAD_Y+ROAD_H));
+
+  // Side stripes
+  ctx.fillStyle = 'rgba(234,179,8,0.15)';
+  ctx.fillRect(0, ROAD_Y-3, W, 3);
+  ctx.fillRect(0, ROAD_Y+ROAD_H, W, 3);
+}
+
+function drawCar(x, y, color, isPlayer=false) {
+  const w = isPlayer ? CAR_W : TRAFFIC_W;
+  const h = isPlayer ? CAR_H : TRAFFIC_H;
+  const r = 6;
+
+  ctx.save();
+  // Body
+  ctx.fillStyle = color;
+  ctx.shadowColor = color; ctx.shadowBlur = isPlayer ? 14 : 8;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Windows
+  ctx.fillStyle = 'rgba(150,220,255,0.55)';
+  ctx.fillRect(x+5, y+10, w-10, h*0.28);
+
+  // Wheels
+  ctx.fillStyle = '#111';
+  [[x-3,y+8],[x+w-2,y+8],[x-3,y+h-18],[x+w-2,y+h-18]].forEach(([wx,wy])=>{
+    ctx.beginPath(); ctx.arc(wx+3, wy+5, 4.5, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Headlights
+  ctx.fillStyle = isPlayer ? '#fef08a' : '#fbbf24';
+  [[x+4,y+2],[x+w-10,y+2]].forEach(([lx,ly])=>{
+    ctx.fillRect(lx, ly, 7, 4);
+  });
+  ctx.restore();
+}
+
+function drawScene() {
+  ctx.fillStyle = '#0a0b10';
+  ctx.fillRect(0,0,W,H);
+  drawRoad();
+
+  // Distance markers
+  ctx.fillStyle = 'rgba(34,197,94,0.25)';
+  ctx.font = '700 11px monospace';
+  ctx.fillText(`${score}m`, W-50, 22);
+
+  // Traffic
+  traffic.forEach(t => drawCar(t.x, t.y, t.color));
+  // Player
+  drawCar(player.x, player.y, '#22c55e', true);
+
+  // HUD overlay (speed lines when going fast)
+  if(level > 2) {
+    for(let i=0;i<3;i++) {
+      ctx.strokeStyle = `rgba(34,197,94,${0.05+(i*0.02)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 60+i*80);
+      ctx.lineTo(W, 60+i*80+(frame%20-10));
+      ctx.stroke();
+    }
+  }
+}
+
+function gameLoop() {
+  if(!started || paused || gameOver) return;
+  frame++;
+  const cfg = DIFFICULTIES[diff];
+
+  // Spawn
+  const spawnInterval = Math.max(20, cfg.spawnRate - level * 3);
+  if(frame % spawnInterval === 0) spawnCar();
+
+  // Move traffic
+  traffic.forEach(t => t.x += t.vx);
+  traffic = traffic.filter(t => t.x > -200 && t.x < W+200);
+
+  // Score & level
+  score++;
+  if(score % 500 === 0) {
+    level++;
+    updateHUD();
+  }
+
+  // Update best
+  if(score > best) {
+    best = score;
+    localStorage.setItem('traffic_best_'+diff, best);
+    document.getElementById('best-val').textContent = best;
+  }
+
+  // Player smooth movement
+  player.y += player.vy;
+  player.vy *= 0.85;
+  player.y = Math.max(ROAD_Y+2, Math.min(ROAD_Y+ROAD_H-CAR_H-2, player.y));
+
+  // Collision
+  traffic.forEach(t => {
+    const px = player.x, py = player.y;
+    const tx = t.x, ty = t.y;
+    const overlap = px < tx+TRAFFIC_W && px+CAR_W > tx && py < ty+TRAFFIC_H && py+CAR_H > ty;
+    if(overlap) {
+      lives--;
+      t.x = t.vx > 0 ? W+100 : -200; // remove car
+      if(lives <= 0) triggerGameOver();
+      else { updateHUD(); flashScreen(); }
+    }
+  });
+
+  if(!gameOver) { updateHUD(); drawScene(); requestAnimationFrame(gameLoop); }
+}
+
+function flashScreen() {
+  ctx.fillStyle = 'rgba(244,63,94,0.3)';
+  ctx.fillRect(0,0,W,H);
+}
+
+function triggerGameOver() {
+  gameOver = true;
+  document.getElementById('overlay-title').textContent = '💥 Game Over';
+  document.getElementById('overlay-msg').textContent = `You survived ${score}m! Best: ${best}m`;
+  document.getElementById('overlay-btn').textContent = 'Play Again';
+  document.getElementById('overlay').classList.add('active');
+}
+
+// Controls
+const LANE_H = () => ROAD_H / DIFFICULTIES[diff].lanes;
+
+window.addEventListener('keydown', e => {
+  if(!started||paused||gameOver) return;
+  if(e.code==='ArrowUp'||e.code==='KeyW') { player.vy = -LANE_H()*0.6; e.preventDefault(); }
+  if(e.code==='ArrowDown'||e.code==='KeyS') { player.vy = LANE_H()*0.6; e.preventDefault(); }
+  if(e.code==='KeyP') { paused=!paused; if(!paused) gameLoop(); }
+});
+
+// Touch swipe
+let touchY = 0;
+canvas.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, {passive:true});
+canvas.addEventListener('touchend', e => {
+  if(!started||paused||gameOver) return;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if(Math.abs(dy) > 20) player.vy = dy > 0 ? LANE_H()*0.7 : -LANE_H()*0.7;
+}, {passive:true});
+
+document.querySelectorAll('.diff-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    diff = b.dataset.diff;
+  });
+});
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('active');
+  started = true; initGame(); gameLoop();
+});
+
+document.getElementById('pause-btn').addEventListener('click', () => {
+  if(!started||gameOver) return;
+  paused = !paused;
+  document.getElementById('pause-btn').textContent = paused ? '▶ Resume' : '⏸ Pause';
+  if(!paused) gameLoop();
+});
+
+document.getElementById('sound-btn').addEventListener('click', () => {
+  muted=!muted;
+  document.getElementById('sound-btn').textContent = muted ? '🔇' : '🔊';
+});
+
+document.getElementById('overlay-btn').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('active');
+  document.getElementById('overlay-title').textContent = '🚦 Traffic Escape';
+  document.getElementById('overlay-msg').textContent = 'Guide your green car through traffic. Don\'t crash!';
+  document.getElementById('overlay-btn').textContent = 'Start Game';
+  document.getElementById('pause-btn').textContent = '⏸ Pause';
+  started = true; initGame(); requestAnimationFrame(gameLoop);
+});
+
+// Show start overlay
+document.getElementById('overlay').classList.add('active');
+// Render initial frame
+ctx.fillStyle='#0a0b10'; ctx.fillRect(0,0,W,H); drawRoad();
+</script>
+</body>
+</html>

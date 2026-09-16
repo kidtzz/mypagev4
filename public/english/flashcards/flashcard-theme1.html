@@ -445,7 +445,7 @@
       const quizId = params.get('quiz') || 'flashcard-1';
 
       try {
-        const response = await fetch(`/english-flashcards/data/${quizId}.json`);
+        const response = await fetch(`/english/flashcards/data/${quizId}.json`);
         if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
 
         const data = await response.json();
@@ -461,7 +461,7 @@
         loadingEl.innerHTML = `
             <div class="bg-rose-50 border border-rose-200 text-rose-800 p-6 rounded-2xl max-w-md text-center mx-auto dark:bg-rose-950/30 dark:border-rose-900/50 dark:text-rose-400">
                 <p class="font-bold mb-1">Gagal Memuat File JSON</p>
-                <p class="text-xs mb-2">Pastikan file JSON diletakkan pada: /static/english-flashcards/data/${quizId}.json</p>
+                <p class="text-xs mb-2">Pastikan file JSON diletakkan pada: /static/english/flashcards/data/${quizId}.json</p>
                 <p class="text-[11px] font-mono bg-white dark:bg-slate-900 p-2 rounded border border-rose-100 dark:border-slate-800 text-left overflow-x-auto">${error.message}</p>
             </div>
         `;

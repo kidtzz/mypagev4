@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Chunks — English Note</title>
+  <meta name="description" content="Koleksi Daily Chunks B1–B2: frasa simpel, alami, dan sering digunakan dalam percakapan serta penulisan harian.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Tokens ── */
+    :root {
+      --bg:       #111317;
+      --surface:  #1a1d23;
+      --border:   rgba(255,255,255,0.08);
+      --text:     #e8eaf0;
+      --muted:    rgba(232,234,240,0.58);
+      --accent:   #7ee8a2;        /* soft green */
+      --accent2:  #6ab0f5;        /* blue for examples */
+      --accent3:  #c9b6f7;        /* lavender for headings */
+      --tag-bg:   rgba(126,232,162,0.12);
+      --radius:   10px;
+      --mono:     'Fira Mono', monospace;
+      --sans:     'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      min-height: 100vh;
+      padding: 0 16px 80px;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(17,19,23,0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      margin: 0 -16px;
+      padding-left: 24px;
+      padding-right: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-back {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s;
+    }
+    .topbar-back:hover { color: var(--accent); }
+    .topbar-back svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .topbar-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .topbar-badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--accent);
+      border: 1px solid rgba(126,232,162,0.25);
+      border-radius: 99px;
+      padding: 2px 10px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Container ── */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      padding: 36px 0 20px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .page-header .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    /* ── Divider ── */
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 4px 0 28px;
+    }
+
+    /* ── Chunk Section ── */
+    .chunk-section {
+      margin-bottom: 32px;
+    }
+
+    .chunk-section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent3);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chunk-section-heading::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Chunk List ── */
+    .chunk-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chunk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .chunk-item:hover {
+      border-color: rgba(126,232,162,0.22);
+      background: rgba(126,232,162,0.04);
+    }
+
+    .chunk-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 8px;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .chunk-en {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chunk-id {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* ── Example Box ── */
+    .example-box {
+      margin-top: 24px;
+      background: rgba(106,176,245,0.06);
+      border: 1px solid rgba(106,176,245,0.18);
+      border-left: 3px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+    }
+
+    .example-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent2);
+      margin-bottom: 10px;
+    }
+
+    .example-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .example-list li {
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .example-list li::before {
+      content: '▸';
+      color: var(--accent2);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .example-list strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .example-list em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .example-list code {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: rgba(255,255,255,0.07);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #f0c6a0;
+    }
+
+    /* ── Footer note ── */
+    .page-footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a href="/arts/anything/" class="topbar-back" title="Back to Anything">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 12L6 8l4-4"/>
+      </svg>
+      Anything
+    </a>
+    <span class="topbar-title">Daily Chunks</span>
+    <span class="topbar-badge">B1–B2</span>
+  </div>
+
+  <div class="container">
+
+    <!-- Page Header -->
+    <header class="page-header">
+      <h1>Daily Chunks — Level B1–B2</h1>
+      <p class="subtitle">Frasa simpel, alami, dan sering digunakan dalam percakapan serta penulisan harian.</p>
+    </header>
+
+    <hr class="divider">
+
+    <!-- ─── Section 1 ─── -->
+    <section class="chunk-section" id="kebiasaan">
+      <h2 class="chunk-section-heading">Menyatakan Kebiasaan &amp; Kegiatan Harian</h2>
+      <ul class="chunk-list">
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">I usually start my day by … </span>
+            <span class="chunk-id">(Saya biasanya memulai hari dengan …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">I make it a habit to … </span>
+            <span class="chunk-id">(Saya membiasakan diri untuk …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">I try to spend time … </span>
+            <span class="chunk-id">(Saya berusaha menghabiskan waktu untuk …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">It takes me about [time] to … </span>
+            <span class="chunk-id">(Butuh waktu sekitar [waktu] bagi saya untuk …)</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ─── Section 2 ─── -->
+    <section class="chunk-section" id="efek">
+      <h2 class="chunk-section-heading">Menjelaskan Efek &amp; Manfaat</h2>
+      <ul class="chunk-list">
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">… helps me (to) clear my mind. </span>
+            <span class="chunk-id">(… membantu saya menjernihkan pikiran.)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">… makes a big difference in … </span>
+            <span class="chunk-id">(… memberikan dampak/perubahan besar pada …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">… is a great way to … </span>
+            <span class="chunk-id">(… adalah cara yang bagus untuk …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">… keeps me focused on … </span>
+            <span class="chunk-id">(… membuat saya tetap fokus pada …)</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ─── Section 3 ─── -->
+    <section class="chunk-section" id="alasan">
+      <h2 class="chunk-section-heading">Memberikan Alasan &amp; Pendapat</h2>
+      <ul class="chunk-list">
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">One of the main benefits is … </span>
+            <span class="chunk-id">(Salah satu manfaat utamanya adalah …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">The main reason I … is to … </span>
+            <span class="chunk-id">(Alasan utama saya … adalah untuk …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">From my point of view, … </span>
+            <span class="chunk-id">(Dari sudut pandang saya, …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">It turns out that … </span>
+            <span class="chunk-id">(Ternyata …)</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ─── Section 4 ─── -->
+    <section class="chunk-section" id="tantangan">
+      <h2 class="chunk-section-heading">Membahas Tantangan &amp; Solusi</h2>
+      <ul class="chunk-list">
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">I find it difficult to … </span>
+            <span class="chunk-id">(Saya merasa sulit untuk …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">I'm currently working on … </span>
+            <span class="chunk-id">(Saya saat ini sedang berusaha/mengerjakan …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">To overcome this issue, I … </span>
+            <span class="chunk-id">(Untuk mengatasi masalah ini, saya …)</span>
+          </div>
+        </li>
+        <li class="chunk-item">
+          <span class="chunk-dot"></span>
+          <div>
+            <span class="chunk-en">I'm getting better at … </span>
+            <span class="chunk-id">(Saya semakin membaik dalam …)</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ─── Example Box ─── -->
+    <div class="example-box" id="contoh">
+      <div class="example-box-label">Cara Mengaplikasikan dalam Kalimat</div>
+      <ul class="example-list">
+        <li>
+          <div>
+            <strong>Sebelum:</strong> <code>I drink coffee. It makes me focus.</code>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Memakai Chunk:</strong>
+            ✦ I usually start my day by <em>drinking coffee</em> because it keeps me focused on <em>my work.</em>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+      daily-chunks.html · last edit: Sep 2026
+    </footer>
+
+  </div><!-- /container -->
+
+</body>
+</html>

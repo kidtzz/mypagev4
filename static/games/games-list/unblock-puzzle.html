@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Unblock Puzzle — Arcade</title>
+  <style>
+    :root{--bg:#0b0d14;--surface:#13161f;--panel:rgba(18,22,36,0.75);--border:rgba(255,255,255,0.07);--text:#e2e8f0;--muted:#64748b;--cyan:#00f2fe;--red:#f43f5e;--green:#22c55e;--yellow:#eab308;}
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 40px;background:radial-gradient(circle at 50% 20%,rgba(0,242,254,0.06) 0%,transparent 55%);}
+    .top-nav{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+    .back-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:7px 16px;border-radius:30px;cursor:pointer;font-size:0.82rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(12px);}
+    .back-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+    h1{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--cyan),#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .hud{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-around;backdrop-filter:blur(10px);margin-bottom:12px;}
+    .stat{text-align:center;}
+    .stat-lbl{font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+    .stat-val{font-size:1.1rem;font-weight:800;font-family:monospace;}
+    .board-wrap{position:relative;margin:0 auto;}
+    #board{display:grid;background:var(--surface);border:2px solid rgba(0,242,254,0.15);border-radius:12px;padding:6px;gap:4px;box-shadow:0 0 30px rgba(0,242,254,0.08),0 16px 40px rgba(0,0,0,0.5);}
+    .cell{width:100%;height:100%;background:rgba(255,255,255,0.03);border-radius:5px;}
+    .block{position:absolute;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;transition:box-shadow .15s;border:1px solid rgba(255,255,255,0.15);}
+    .block:hover{filter:brightness(1.15);}
+    .block.target{border:2px solid white;box-shadow:0 0 12px currentColor;}
+    .block.dragging{opacity:0.9;z-index:50;}
+
+    .controls{width:100%;max-width:460px;display:flex;gap:8px;margin-top:12px;}
+    .ctrl-btn{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:10px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .2s;}
+    .ctrl-btn:hover{border-color:var(--cyan);}
+    .ctrl-btn.primary{background:linear-gradient(135deg,var(--cyan),#0072ff);color:#000;border:none;}
+
+    .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .overlay.active{opacity:1;pointer-events:auto;}
+    .modal{background:var(--panel);border:1px solid rgba(0,242,254,0.25);border-radius:20px;padding:32px 24px;text-align:center;max-width:300px;}
+    .modal h2{font-size:1.8rem;margin-bottom:8px;color:var(--cyan);}
+    .modal p{color:var(--muted);margin-bottom:20px;font-size:0.88rem;}
+    .modal-btn{background:linear-gradient(135deg,var(--cyan),#0072ff);border:none;color:#000;padding:12px 28px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;}
+    .level-badge{font-size:0.72rem;background:rgba(0,242,254,0.1);border:1px solid rgba(0,242,254,0.2);color:var(--cyan);padding:3px 10px;border-radius:99px;}
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="../games-all.html" class="back-btn">← Arcade</a>
+    <h1>🧠 Unblock Puzzle</h1>
+    <div class="level-badge" id="level-badge">Lv 1</div>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><div class="stat-lbl">Moves</div><div class="stat-val" id="moves-val" style="color:var(--cyan)">0</div></div>
+    <div class="stat"><div class="stat-lbl">Best</div><div class="stat-val" id="best-val">—</div></div>
+    <div class="stat"><div class="stat-lbl">Level</div><div class="stat-val" id="level-val" style="color:var(--yellow)">1/15</div></div>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board"></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="undo-btn">↩ Undo</button>
+    <button class="ctrl-btn primary" id="next-btn">Next Level ▶</button>
+    <button class="ctrl-btn" id="restart-btn">🔄 Restart</button>
+  </div>
+
+  <div class="overlay" id="win-overlay">
+    <div class="modal">
+      <h2>🎉 Solved!</h2>
+      <p id="win-msg">You cleared it in <strong id="win-moves">0</strong> moves!</p>
+      <button class="modal-btn" id="win-next">Next Level</button>
+    </div>
+  </div>
+
+<script>
+const CELL = 52, GAP = 4, PAD = 6;
+const COLS = 6, ROWS = 6;
+
+// 15 levels: each block = {id, row, col, len, dir:'h'|'v', color}
+// Target block id='T', must exit at col 6 on row 2
+const LEVELS = [
+  // Level 1 – trivial
+  [
+    {id:'T',row:2,col:0,len:2,dir:'h',color:'#f43f5e'},
+    {id:'A',row:0,col:2,len:2,dir:'v',color:'#22c55e'},
+    {id:'B',row:3,col:1,len:3,dir:'h',color:'#3b82f6'},
+  ],
+  // Level 2
+  [
+    {id:'T',row:2,col:1,len:2,dir:'h',color:'#f43f5e'},
+    {id:'A',row:0,col:3,len:3,dir:'v',color:'#22c55e'},
+    {id:'B',row:2,col:3,len:2,dir:'h',color:'#eab308'},
+    {id:'C',row:4,col:2,len:2,dir:'h',color:'#a855f7'},
+  ],
+  // Level 3
+  [
+    {id:'T',row:2,col:0,len:2,dir:'h',color:'#f43f5e'},
+    {id:'A',row:0,col:2,len:2,dir:'v',color:'#22c55e'},
+    {id:'B',row:2,col:2,len:2,dir:'h',color:'#eab308'},
+    {id:'C',row:2,col:4,len:2,dir:'v',color:'#a855f7'},
+    {id:'D',row:4,col:0,len:3,dir:'h',color:'#3b82f6'},
+  ],
+  // Level 4
+  [
+    {id:'T',row:2,col:0,len:2,dir:'h',color:'#f43f5e'},
+    {id:'A',row:0,col:2,len:3,dir:'v',color:'#22c55e'},
+    {id:'B',row:2,col:2,len:2,dir:'h',color:'#eab308'},
+    {id:'C',row:1,col:4,len:3,dir:'v',color:'#a855f7'},
+    {id:'D',row:4,col:3,len:3,dir:'h',color:'#3b82f6'},
+    {id:'E',row:0,col:0,len:2,dir:'h',color:'#f97316'},
+  ],
+  // Level 5
+  [
+    {id:'T',row:2,col:0,len:2,dir:'h',color:'#f43f5e'},
+    {id:'A',row:0,col:2,len:2,dir:'v',color:'#22c55e'},
+    {id:'B',row:2,col:2,len:3,dir:'h',color:'#eab308'},
+    {id:'C',row:0,col:5,len:3,dir:'v',color:'#a855f7'},
+    {id:'D',row:3,col:1,len:2,dir:'v',color:'#3b82f6'},
+    {id:'E',row:4,col:2,len:3,dir:'h',color:'#f97316'},
+    {id:'F',row:1,col:3,len:2,dir:'h',color:'#00f2fe'},
+  ],
+  // levels 6-15: procedural variants of increasing complexity
+  ...Array.from({length:10},(_,i)=>generateLevel(i+6))
+];
+
+function generateLevel(lvl) {
+  // Random-ish but seeded configs
+  const seed = lvl * 7;
+  const rng = (n) => (seed * 13 + n * 17) % 6;
+  const blocks = [{id:'T',row:2,col:Math.min(rng(1),2),len:2,dir:'h',color:'#f43f5e'}];
+  const colors = ['#22c55e','#eab308','#a855f7','#3b82f6','#f97316','#00f2fe','#ec4899','#14b8a6'];
+  const count = 3 + Math.floor(lvl/3);
+  for(let i=0;i<Math.min(count,8);i++){
+    blocks.push({
+      id:String.fromCharCode(65+i),
+      row:(rng(i*3))%6, col:(rng(i*5))%5,
+      len: (rng(i*7)%2)+2, dir:i%2===0?'v':'h',
+      color:colors[i%colors.length]
+    });
+  }
+  return blocks;
+}
+
+let currentLevel = 0, moves = 0, history = [];
+let blocks = [], dragging = null, dragStart = null, dragBlock = null;
+
+const boardEl = document.getElementById('board');
+const cellSize = CELL + GAP;
+
+function boardPx() { return COLS * CELL + (COLS-1) * GAP + PAD*2; }
+
+function initBoard() {
+  const sz = boardPx();
+  boardEl.style.width = sz + 'px';
+  boardEl.style.height = sz + 'px';
+  boardEl.style.position = 'relative';
+  boardEl.style.padding = PAD + 'px';
+  boardEl.style.gridTemplateColumns = `repeat(${COLS}, ${CELL}px)`;
+  boardEl.style.gridTemplateRows = `repeat(${ROWS}, ${CELL}px)`;
+  boardEl.style.display = 'grid';
+
+  // Background cells
+  boardEl.innerHTML = '';
+  for(let i=0;i<ROWS*COLS;i++){
+    const c = document.createElement('div'); c.className='cell';
+    boardEl.appendChild(c);
+  }
+
+  // Exit marker
+  const exitY = PAD + 2*cellSize + CELL/2 - 10;
+  const exitDiv = document.createElement('div');
+  exitDiv.style.cssText = `position:absolute;right:-20px;top:${exitY}px;color:#f43f5e;font-size:1.4rem;line-height:1;`;
+  exitDiv.textContent = '→';
+  boardEl.appendChild(exitDiv);
+}
+
+function posToXY(block) {
+  const x = PAD + block.col * cellSize;
+  const y = PAD + block.row * cellSize;
+  const w = block.dir==='h' ? block.len*CELL+(block.len-1)*GAP : CELL;
+  const h = block.dir==='v' ? block.len*CELL+(block.len-1)*GAP : CELL;
+  return {x,y,w,h};
+}
+
+function loadLevel(idx) {
+  currentLevel = idx;
+  moves = 0; history = [];
+  blocks = LEVELS[idx % LEVELS.length].map(b=>({...b}));
+  renderBlocks();
+  document.getElementById('moves-val').textContent = moves;
+  document.getElementById('level-val').textContent = `${idx+1}/15`;
+  document.getElementById('level-badge').textContent = `Lv ${idx+1}`;
+  document.getElementById('win-overlay').classList.remove('active');
+  updateBest();
+}
+
+function updateBest() {
+  const key = 'unblock_best_' + currentLevel;
+  const saved = localStorage.getItem(key);
+  document.getElementById('best-val').textContent = saved || '—';
+}
+
+function renderBlocks() {
+  document.querySelectorAll('.block').forEach(e=>e.remove());
+  blocks.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'block' + (b.id==='T'?' target':'');
+    el.id = 'blk-' + b.id;
+    const {x,y,w,h} = posToXY(b);
+    el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${b.color};color:#fff;box-shadow:0 0 12px ${b.color}55;`;
+    el.textContent = b.id==='T' ? '🚗' : '';
+
+    // Touch & mouse drag
+    el.addEventListener('mousedown', e => startDrag(e, b, el, 'mouse'));
+    el.addEventListener('touchstart', e => startDrag(e, b, el, 'touch'), {passive:false});
+    boardEl.appendChild(el);
+  });
+}
+
+function startDrag(e, b, el, type) {
+  e.preventDefault();
+  dragging = type;
+  dragBlock = b;
+  const pt = type==='mouse' ? e : e.touches[0];
+  dragStart = {x: pt.clientX, y: pt.clientY, col: b.col, row: b.row};
+  el.classList.add('dragging');
+
+  const move = ev => {
+    const p = dragging==='mouse' ? ev : ev.touches[0];
+    const dx = p.clientX - dragStart.x;
+    const dy = p.clientY - dragStart.y;
+
+    if(dragBlock.dir==='h') {
+      const steps = Math.round(dx / cellSize);
+      tryMove(dragBlock, steps, 0, false);
+    } else {
+      const steps = Math.round(dy / cellSize);
+      tryMove(dragBlock, 0, steps, false);
+    }
+  };
+
+  const end = () => {
+    const dx = (dragBlock.dir==='h') ? dragBlock.col - dragStart.col : 0;
+    const dy = (dragBlock.dir==='v') ? dragBlock.row - dragStart.row : 0;
+    if(dx!==0 || dy!==0) {
+      history.push({id:dragBlock.id, col:dragStart.col, row:dragStart.row});
+      moves++;
+      document.getElementById('moves-val').textContent = moves;
+    }
+    dragStart = {x: (dragging==='mouse'?event.clientX:0), y:0, col:dragBlock.col, row:dragBlock.row};
+    el.classList.remove('dragging');
+    dragging = null; dragBlock = null;
+    checkWin();
+    renderBlocks();
+    window.removeEventListener('mousemove',move);
+    window.removeEventListener('mouseup',end);
+    window.removeEventListener('touchmove',move);
+    window.removeEventListener('touchend',end);
+  };
+
+  window.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',end);
+  window.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('touchend',end);
+}
+
+function isOccupied(r, c, excludeId) {
+  if(r<0||r>=ROWS||c<0||c>=COLS) return true;
+  return blocks.some(b=>{
+    if(b.id===excludeId) return false;
+    if(b.dir==='h') return b.row===r && c>=b.col && c<b.col+b.len;
+    else return b.col===c && r>=b.row && r<b.row+b.len;
+  });
+}
+
+function tryMove(b, dc, dr, commit=true) {
+  if(dc===0&&dr===0) return;
+  const sign = (dc||dr) > 0 ? 1 : -1;
+  const steps = Math.abs(dc||dr);
+  let moved = 0;
+  for(let s=0;s<steps;s++){
+    const nc = b.col+(dc>0?1:dc<0?-1:0);
+    const nr = b.row+(dr>0?1:dr<0?-1:0);
+    // check all cells of block
+    let canMove = true;
+    for(let i=0;i<b.len;i++){
+      const cr = b.dir==='h' ? b.row : nr+i;
+      const cc = b.dir==='h' ? nc+i : b.col;
+      if(b.dir==='h'&&i===0&&sign<0) { const cc2=nc; if(isOccupied(b.row,cc2,b.id)){canMove=false;break;} }
+      else if(b.dir==='h'&&i===b.len-1&&sign>0) { if(cc>=COLS) {canMove=false;break;} if(isOccupied(b.row,cc,b.id)){canMove=false;break;} }
+      else if(b.dir==='v'&&i===0&&sign<0) { if(isOccupied(nr,b.col,b.id)){canMove=false;break;} }
+      else if(b.dir==='v'&&i===b.len-1&&sign>0) { if(cr>=ROWS||isOccupied(cr,b.col,b.id)){canMove=false;break;} }
+    }
+    if(b.dir==='h') {
+      const checkC = sign>0 ? b.col+b.len : b.col-1;
+      if(checkC<0||checkC>=COLS||isOccupied(b.row,checkC,b.id)) break;
+      b.col += sign; moved++;
+    } else {
+      const checkR = sign>0 ? b.row+b.len : b.row-1;
+      if(checkR<0||checkR>=ROWS||isOccupied(checkR,b.col,b.id)) break;
+      b.row += sign; moved++;
+    }
+  }
+  if(moved>0) {
+    const el = document.getElementById('blk-'+b.id);
+    const {x,y} = posToXY(b);
+    if(el){el.style.left=x+'px';el.style.top=y+'px';}
+  }
+}
+
+function checkWin() {
+  const t = blocks.find(b=>b.id==='T');
+  if(t && t.col + t.len >= COLS) {
+    const key = 'unblock_best_' + currentLevel;
+    const saved = parseInt(localStorage.getItem(key)||'9999');
+    if(moves < saved) localStorage.setItem(key, moves);
+    document.getElementById('win-moves').textContent = moves;
+    document.getElementById('win-overlay').classList.add('active');
+    updateBest();
+  }
+}
+
+document.getElementById('undo-btn').addEventListener('click', () => {
+  if(!history.length) return;
+  const prev = history.pop();
+  const b = blocks.find(x=>x.id===prev.id);
+  if(b){b.col=prev.col;b.row=prev.row;}
+  moves = Math.max(0,moves-1);
+  document.getElementById('moves-val').textContent = moves;
+  renderBlocks();
+});
+
+document.getElementById('restart-btn').addEventListener('click',()=>loadLevel(currentLevel));
+document.getElementById('next-btn').addEventListener('click',()=>loadLevel((currentLevel+1)%15));
+document.getElementById('win-next').addEventListener('click',()=>loadLevel((currentLevel+1)%15));
+
+initBoard();
+loadLevel(0);
+</script>
+</body>
+</html>

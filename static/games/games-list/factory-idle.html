@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Factory Idle — Arcade</title>
+  <style>
+    :root {
+      --bg: #0a0b10; --surface: #12141f; --panel: rgba(20,24,38,0.7);
+      --border: rgba(255,255,255,0.07); --text: #e2e8f0; --muted: #64748b;
+      --orange: #f97316; --yellow: #eab308; --green: #22c55e; --blue: #3b82f6; --purple: #a855f7;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 40px;}
+    .top-nav{width:100%;max-width:700px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+    .back-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:7px 16px;border-radius:30px;cursor:pointer;font-size:0.82rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(12px);}
+    .back-btn:hover{border-color:var(--orange);color:var(--orange);}
+    h1{font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--orange),var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .main{width:100%;max-width:700px;display:flex;flex-direction:column;gap:12px;}
+
+    /* stats bar */
+    .stats-bar{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-around;backdrop-filter:blur(10px);}
+    .stat{text-align:center;}
+    .stat-lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+    .stat-val{font-size:1.1rem;font-weight:800;color:var(--text);font-family:monospace;}
+    .stat-val.money{color:var(--yellow);}
+    .stat-val.prod{color:var(--green);}
+
+    /* resources */
+    .res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    .res-box{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;cursor:default;transition:border-color .2s;}
+    .res-box:hover{border-color:rgba(255,255,255,0.15);}
+    .res-icon{font-size:1.4rem;margin-bottom:4px;}
+    .res-name{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);}
+    .res-count{font-size:0.95rem;font-weight:700;font-family:monospace;color:var(--text);}
+    .res-rate{font-size:0.6rem;color:var(--green);}
+
+    /* buildings */
+    .section-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+    .buildings-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+    .bld-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+    .bld-card:hover:not(.disabled){border-color:var(--orange);transform:translateY(-1px);}
+    .bld-card.disabled{opacity:0.45;cursor:not-allowed;}
+    .bld-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),var(--yellow));opacity:0;transition:opacity .2s;}
+    .bld-card:hover:not(.disabled)::before{opacity:1;}
+    .bld-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+    .bld-icon{font-size:1.3rem;}
+    .bld-name{font-weight:700;font-size:0.88rem;}
+    .bld-owned{font-size:0.7rem;color:var(--muted);margin-left:auto;background:rgba(255,255,255,0.05);padding:2px 7px;border-radius:99px;}
+    .bld-desc{font-size:0.72rem;color:var(--muted);margin-bottom:8px;line-height:1.4;}
+    .bld-footer{display:flex;justify-content:space-between;align-items:center;}
+    .bld-cost{font-size:0.78rem;font-weight:700;color:var(--yellow);}
+    .bld-prod{font-size:0.7rem;color:var(--green);}
+    .buy-btn{background:linear-gradient(135deg,var(--orange),#ea580c);border:none;color:#fff;padding:5px 12px;border-radius:7px;font-size:0.75rem;font-weight:700;cursor:pointer;transition:transform .1s;}
+    .buy-btn:active{transform:scale(0.94);}
+
+    /* prestige */
+    .prestige-bar{background:var(--panel);border:1px solid rgba(168,85,247,0.3);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;}
+    .prestige-info{font-size:0.8rem;color:var(--muted);}
+    .prestige-btn{background:linear-gradient(135deg,var(--purple),#7c3aed);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;}
+    .prestige-btn:hover{opacity:0.9;}
+    .prestige-btn.disabled{opacity:0.35;cursor:not-allowed;}
+
+    /* log */
+    .log-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;max-height:90px;overflow-y:auto;font-size:0.72rem;color:var(--muted);display:flex;flex-direction:column;gap:3px;}
+    .log-entry{color:#94a3b8;}
+    .log-entry.good{color:var(--green);}
+    .log-entry.great{color:var(--yellow);}
+
+    @media(max-width:480px){.res-grid{grid-template-columns:repeat(2,1fr);}
+    .buildings-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="../games-all.html" class="back-btn">← Arcade</a>
+    <h1>🏭 Factory Idle</h1>
+    <div></div>
+  </div>
+
+  <div class="main">
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-lbl">Money</div><div class="stat-val money" id="money">$0</div></div>
+      <div class="stat"><div class="stat-lbl">Earned</div><div class="stat-val" id="total-earned">$0</div></div>
+      <div class="stat"><div class="stat-lbl">Income/s</div><div class="stat-val prod" id="income-rate">$0</div></div>
+      <div class="stat"><div class="stat-lbl">Prestige</div><div class="stat-val" id="prestige-level" style="color:var(--purple)">x1</div></div>
+    </div>
+
+    <div>
+      <div class="section-title">Resources</div>
+      <div class="res-grid" id="res-grid"></div>
+    </div>
+
+    <div>
+      <div class="section-title">Buildings — click to buy</div>
+      <div class="buildings-grid" id="bld-grid"></div>
+    </div>
+
+    <div class="prestige-bar">
+      <div>
+        <div style="font-weight:700;font-size:0.88rem;color:var(--purple)">⚡ Prestige</div>
+        <div class="prestige-info">Reset at $1M+ for permanent 2× multiplier</div>
+      </div>
+      <button class="prestige-btn disabled" id="prestige-btn">Prestige</button>
+    </div>
+
+    <div>
+      <div class="section-title">Activity Log</div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+  </div>
+
+<script>
+const RESOURCES = [
+  { id:'ore',   name:'Iron Ore',    icon:'⛏️', rate:0 },
+  { id:'coal',  name:'Coal',        icon:'🪨', rate:0 },
+  { id:'steel', name:'Steel',       icon:'🔩', rate:0 },
+  { id:'chip',  name:'Circuits',    icon:'💾', rate:0 }
+];
+
+const BUILDINGS = [
+  { id:'mine',      name:'Iron Mine',      icon:'⛏️', baseCost:10,    incomePerSec:0.5,  resource:'ore',   desc:'Mines raw iron ore automatically.' },
+  { id:'pump',      name:'Coal Pump',      icon:'🪨', baseCost:50,    incomePerSec:1.5,  resource:'coal',  desc:'Extracts coal from underground.' },
+  { id:'furnace',   name:'Smelter',        icon:'🔥', baseCost:200,   incomePerSec:5,    resource:'steel', desc:'Converts ore+coal → steel.' },
+  { id:'lab',       name:'Circuit Lab',    icon:'🔬', baseCost:800,   incomePerSec:15,   resource:'chip',  desc:'Fabricates microchips for $$$.' },
+  { id:'factory',   name:'Auto Factory',   icon:'🏭', baseCost:3000,  incomePerSec:50,   resource:'chip',  desc:'Fully automated production line.' },
+  { id:'megaplex',  name:'Megaplex',       icon:'🌆', baseCost:12000, incomePerSec:180,  resource:'chip',  desc:'Massive industrial megacomplex.' },
+];
+
+const SELL_PRICE = { ore:0.2, coal:0.5, steel:2, chip:8 };
+
+let state = {
+  money: 0, totalEarned: 0, prestigeLevel: 1, prestigeCount: 0,
+  resources: { ore:0, coal:0, steel:0, chip:0 },
+  buildings: { mine:0, pump:0, furnace:0, lab:0, factory:0, megaplex:0 },
+  lastTick: Date.now()
+};
+
+function getCost(bld) {
+  return Math.floor(bld.baseCost * Math.pow(1.15, state.buildings[bld.id]));
+}
+
+function getIncomeRate() {
+  let total = 0;
+  BUILDINGS.forEach(b => {
+    const owned = state.buildings[b.id];
+    if(owned > 0) total += b.incomePerSec * owned * state.prestigeLevel;
+  });
+  return total;
+}
+
+function getResourceRate(resId) {
+  let rate = 0;
+  BUILDINGS.forEach(b => {
+    if(b.resource === resId) rate += b.incomePerSec * state.buildings[b.id] * state.prestigeLevel;
+  });
+  return rate;
+}
+
+function tick() {
+  const now = Date.now();
+  const dt = (now - state.lastTick) / 1000;
+  state.lastTick = now;
+
+  RESOURCES.forEach(r => {
+    const rate = getResourceRate(r.id);
+    state.resources[r.id] += rate * dt;
+  });
+
+  // Auto-sell resources
+  let earned = 0;
+  RESOURCES.forEach(r => {
+    const sell = Math.floor(state.resources[r.id]);
+    if(sell > 0) {
+      earned += sell * SELL_PRICE[r.id] * state.prestigeLevel;
+      state.resources[r.id] -= sell;
+    }
+  });
+  state.money += earned;
+  state.totalEarned += earned;
+  updateUI();
+}
+
+function buyBuilding(bld) {
+  const cost = getCost(bld);
+  if(state.money < cost) { addLog(`Not enough money for ${bld.name}`, ''); return; }
+  state.money -= cost;
+  state.buildings[bld.id]++;
+  addLog(`Built ${bld.icon} ${bld.name} (owned: ${state.buildings[bld.id]})`, 'good');
+  updateUI();
+}
+
+function prestige() {
+  if(state.totalEarned < 1_000_000) return;
+  state.prestigeCount++;
+  state.prestigeLevel = Math.pow(2, state.prestigeCount);
+  state.money = 0; state.totalEarned = 0;
+  state.resources = { ore:0, coal:0, steel:0, chip:0 };
+  state.buildings = { mine:0, pump:0, furnace:0, lab:0, factory:0, megaplex:0 };
+  addLog(`⚡ Prestige! Now at ${state.prestigeLevel}× multiplier`, 'great');
+  updateUI();
+}
+
+function fmt(n) {
+  if(n >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+  if(n >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+  if(n >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
+  return '$' + Math.floor(n);
+}
+
+function addLog(msg, cls) {
+  const box = document.getElementById('log-box');
+  const div = document.createElement('div');
+  div.className = 'log-entry ' + cls;
+  div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  box.prepend(div);
+  while(box.children.length > 20) box.lastChild.remove();
+}
+
+function updateUI() {
+  document.getElementById('money').textContent = fmt(state.money);
+  document.getElementById('total-earned').textContent = fmt(state.totalEarned);
+  document.getElementById('income-rate').textContent = fmt(getIncomeRate()).replace('$','') + '/s';
+  document.getElementById('prestige-level').textContent = 'x' + state.prestigeLevel;
+
+  // Resources
+  RESOURCES.forEach(r => {
+    const el = document.getElementById('res-' + r.id);
+    if(!el) return;
+    const rate = getResourceRate(r.id);
+    el.querySelector('.res-count').textContent = Math.floor(state.resources[r.id]);
+    el.querySelector('.res-rate').textContent = rate > 0 ? '+' + rate.toFixed(1) + '/s' : '—';
+  });
+
+  // Buildings
+  BUILDINGS.forEach(b => {
+    const card = document.getElementById('bld-' + b.id);
+    if(!card) return;
+    const cost = getCost(b);
+    const canAfford = state.money >= cost;
+    card.classList.toggle('disabled', !canAfford);
+    card.querySelector('.bld-owned').textContent = `×${state.buildings[b.id]}`;
+    card.querySelector('.bld-cost').textContent = fmt(cost);
+  });
+
+  // Prestige
+  const pb = document.getElementById('prestige-btn');
+  if(state.totalEarned >= 1_000_000) {
+    pb.classList.remove('disabled');
+  } else {
+    pb.classList.add('disabled');
+  }
+}
+
+function buildUI() {
+  // Resources
+  const rg = document.getElementById('res-grid');
+  RESOURCES.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'res-box'; div.id = 'res-' + r.id;
+    div.innerHTML = `<div class="res-icon">${r.icon}</div><div class="res-name">${r.name}</div><div class="res-count">0</div><div class="res-rate">—</div>`;
+    rg.appendChild(div);
+  });
+
+  // Buildings
+  const bg = document.getElementById('bld-grid');
+  BUILDINGS.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'bld-card disabled'; card.id = 'bld-' + b.id;
+    card.innerHTML = `
+      <div class="bld-header">
+        <span class="bld-icon">${b.icon}</span>
+        <span class="bld-name">${b.name}</span>
+        <span class="bld-owned">×0</span>
+      </div>
+      <div class="bld-desc">${b.desc}</div>
+      <div class="bld-footer">
+        <span class="bld-cost">$${b.baseCost}</span>
+        <span class="bld-prod">+${b.incomePerSec}/s</span>
+        <button class="buy-btn">Buy</button>
+      </div>`;
+    card.querySelector('.buy-btn').addEventListener('click', e => { e.stopPropagation(); buyBuilding(b); });
+    card.addEventListener('click', () => buyBuilding(b));
+    bg.appendChild(card);
+  });
+
+  document.getElementById('prestige-btn').addEventListener('click', () => {
+    if(!document.getElementById('prestige-btn').classList.contains('disabled')) prestige();
+  });
+}
+
+buildUI();
+updateUI();
+addLog('Factory started. Buy buildings to produce resources!', 'good');
+setInterval(tick, 100);
+</script>
+</body>
+</html>

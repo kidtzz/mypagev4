@@ -344,7 +344,7 @@
     }
 
     .shake {
-      animation: shakeAnim 0.15s linear dashed;
+      animation: shakeAnim 0.15s linear forwards;
     }
 
     @keyframes shakeAnim {
@@ -564,7 +564,8 @@
 
       setupInputHandlers() {
         const setDir = (x, y) => {
-          if (this.dir.x !== -x && this.dir.y !== -y) this.nextDir = { x, y };
+          // Block reverse: only reject if BOTH axes would reverse (proper check)
+          if (!(this.dir.x === -x && this.dir.y === -y)) this.nextDir = { x, y };
         };
 
         window.addEventListener('keydown', (e) => {
@@ -730,20 +731,23 @@
           ctx.closePath(); ctx.fill(); ctx.restore();
         });
 
-        this.particles.forEach((p, idx) => {
+        // Iterate backwards to safely splice while iterating
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
           p.x += p.vx; p.y += p.vy; p.alpha -= p.decay;
-          if (p.alpha <= 0) { this.particles.splice(idx, 1); return; }
+          if (p.alpha <= 0) { this.particles.splice(i, 1); continue; }
           ctx.fillStyle = p.color; ctx.globalAlpha = p.alpha;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
-        });
+        }
         ctx.globalAlpha = 1.0;
 
-        this.popups.forEach((pop, idx) => {
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          const pop = this.popups[i];
           pop.y += pop.vy; pop.alpha -= 0.02;
-          if (pop.alpha <= 0) { this.popups.splice(idx, 1); return; }
+          if (pop.alpha <= 0) { this.popups.splice(i, 1); continue; }
           ctx.fillStyle = `rgba(255, 255, 255, ${pop.alpha})`; ctx.font = 'bold 12px sans-serif';
           ctx.fillText(pop.txt, pop.x + 2, pop.y - 5);
-        });
+        }
       },
 
       loop(timestamp) {

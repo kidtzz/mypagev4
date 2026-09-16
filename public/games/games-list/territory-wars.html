@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Territory Wars — Arcade</title>
+  <style>
+    :root{--bg:#0b0d14;--surface:#12141f;--panel:rgba(18,22,36,0.75);--border:rgba(255,255,255,0.07);--text:#e2e8f0;--muted:#64748b;--blue:#3b82f6;--red:#f43f5e;--green:#22c55e;--yellow:#eab308;--purple:#a855f7;}
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 40px;background:radial-gradient(circle at 50% 20%,rgba(59,130,246,0.07) 0%,transparent 55%);}
+    .top-nav{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+    .back-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:7px 16px;border-radius:30px;cursor:pointer;font-size:0.82rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(12px);}
+    .back-btn:hover{border-color:var(--blue);color:var(--blue);}
+    h1{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .hud{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-around;backdrop-filter:blur(10px);margin-bottom:12px;}
+    .stat{text-align:center;}
+    .stat-lbl{font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+    .stat-val{font-size:1.05rem;font-weight:800;font-family:monospace;}
+
+    canvas{display:block;border-radius:14px;border:2px solid rgba(59,130,246,0.2);box-shadow:0 0 25px rgba(59,130,246,0.07),0 16px 40px rgba(0,0,0,0.5);cursor:pointer;}
+
+    .controls{width:100%;max-width:560px;display:flex;gap:8px;margin-top:12px;align-items:center;}
+    .ctrl-btn{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:10px;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all .2s;}
+    .ctrl-btn:hover{border-color:var(--blue);}
+    .ctrl-btn.primary{background:linear-gradient(135deg,var(--blue),#1d4ed8);color:#fff;border:none;}
+    .legend{display:flex;gap:12px;font-size:0.72rem;color:var(--muted);}
+    .leg-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px;}
+
+    .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .overlay.active{opacity:1;pointer-events:auto;}
+    .modal{background:var(--panel);border:1px solid rgba(59,130,246,0.3);border-radius:20px;padding:28px 24px;text-align:center;max-width:320px;}
+    .modal h2{font-size:1.8rem;margin-bottom:8px;}
+    .modal p{color:var(--muted);margin-bottom:18px;font-size:0.85rem;line-height:1.5;}
+    .modal-btn{background:linear-gradient(135deg,var(--blue),#1d4ed8);border:none;color:#fff;padding:12px 24px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;margin-top:6px;}
+    .modal-btn.sec{background:rgba(255,255,255,0.07);border:1px solid var(--border);}
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="../games-all.html" class="back-btn">← Arcade</a>
+    <h1>🌍 Territory Wars</h1>
+    <div></div>
+  </div>
+
+  <div class="hud">
+    <div class="stat"><div class="stat-lbl">Your Tiles</div><div class="stat-val" id="your-tiles" style="color:var(--blue)">0</div></div>
+    <div class="stat"><div class="stat-lbl">AI Tiles</div><div class="stat-val" id="ai-tiles" style="color:var(--red)">0</div></div>
+    <div class="stat"><div class="stat-lbl">Neutral</div><div class="stat-val" id="neutral-tiles" style="color:var(--muted)">0</div></div>
+    <div class="stat"><div class="stat-lbl">Round</div><div class="stat-val" id="round-val" style="color:var(--yellow)">1/20</div></div>
+  </div>
+
+  <canvas id="canvas" width="540" height="360"></canvas>
+
+  <div class="controls">
+    <div class="legend">
+      <span><span class="leg-dot" style="background:var(--blue)"></span>You</span>
+      <span><span class="leg-dot" style="background:var(--red)"></span>AI</span>
+      <span><span class="leg-dot" style="background:#334155"></span>Neutral</span>
+    </div>
+    <button class="ctrl-btn primary" id="new-btn">New Game</button>
+  </div>
+
+  <div class="overlay active" id="overlay">
+    <div class="modal">
+      <h2>🌍 Territory Wars</h2>
+      <p>Click tiles to claim them. Adjacent tiles of your color get absorbed. Battle the AI for map dominance! Highest territory after 20 rounds wins.</p>
+      <button class="modal-btn" id="start-btn">Start Battle</button>
+      <button class="modal-btn sec" onclick="window.location.href='../games-all.html'">← Arcade</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="result-overlay">
+    <div class="modal">
+      <h2 id="result-emoji">🏆</h2>
+      <p id="result-text"></p>
+      <button class="modal-btn" id="play-again-btn">Play Again</button>
+      <button class="modal-btn sec" onclick="window.location.href='../games-all.html'">← Arcade</button>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+function resize() {
+  const maxW = Math.min(window.innerWidth - 20, 560);
+  const s = maxW / 540;
+  canvas.style.width = (540*s)+'px'; canvas.style.height = (360*s)+'px';
+}
+resize(); window.addEventListener('resize', resize);
+
+const COLS = 18, ROWS = 12;
+const CW = W/COLS, CH = H/ROWS;
+const MAX_ROUNDS = 20;
+
+const PLAYER = 1, AI = 2, NEUTRAL = 0;
+const PLAYER_COLOR = '#3b82f6';
+const AI_COLOR = '#f43f5e';
+const NEUTRAL_COLOR = '#1e293b';
+const BORDER_COLOR = '#0f172a';
+
+let grid = [], round = 0, gameActive = false, playerTurn = true;
+let aiThinking = false;
+
+function initGrid() {
+  grid = [];
+  for(let r=0;r<ROWS;r++) {
+    grid.push([]);
+    for(let c=0;c<COLS;c++) {
+      // Random neutral territory, player starts top-left, AI bottom-right
+      grid[r][c] = NEUTRAL;
+    }
+  }
+  // Seed starting positions
+  grid[0][0] = PLAYER;
+  grid[ROWS-1][COLS-1] = AI;
+  // Random neutral scatter
+  for(let i=0;i<30;i++) {
+    const r=Math.floor(Math.random()*ROWS), c=Math.floor(Math.random()*COLS);
+    if((r===0&&c===0)||(r===ROWS-1&&c===COLS-1)) continue;
+    grid[r][c] = Math.random()<0.5 ? PLAYER : AI;
+  }
+}
+
+function countTiles() {
+  let player=0, ai=0, neutral=0;
+  grid.forEach(row => row.forEach(v => { if(v===PLAYER) player++; else if(v===AI) ai++; else neutral++; }));
+  return {player, ai, neutral};
+}
+
+function getNeighbors(r,c) {
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  return dirs.map(([dr,dc])=>[r+dr,c+dc]).filter(([nr,nc])=>nr>=0&&nr<ROWS&&nc>=0&&nc<COLS);
+}
+
+function claimCell(r, c, owner) {
+  if(grid[r][c] === owner) return 0;
+  grid[r][c] = owner;
+  // Absorb neutral neighbors
+  let absorbed = 1;
+  getNeighbors(r,c).forEach(([nr,nc]) => {
+    if(grid[nr][nc] === NEUTRAL) {
+      // 40% chance cascade
+      if(Math.random() < 0.4) absorbed += claimCell(nr, nc, owner);
+    }
+  });
+  return absorbed;
+}
+
+function isAdjacentToOwner(r, c, owner) {
+  return getNeighbors(r,c).some(([nr,nc]) => grid[nr][nc] === owner);
+}
+
+function playerClick(r, c) {
+  if(!gameActive || !playerTurn || aiThinking) return;
+  if(grid[r][c] === PLAYER) return; // Already owned
+  if(grid[r][c] === AI && !isAdjacentToOwner(r,c,PLAYER)) return;
+  if(grid[r][c] === NEUTRAL && !isAdjacentToOwner(r,c,PLAYER)) return;
+
+  claimCell(r, c, PLAYER);
+  round++;
+  updateHUD();
+  draw();
+
+  if(round >= MAX_ROUNDS) { endGame(); return; }
+  playerTurn = false;
+  setTimeout(aiMove, 400);
+}
+
+function aiMove() {
+  aiThinking = true;
+  // Find best AI expansion target
+  let bestCell = null, bestScore = -1;
+
+  for(let r=0;r<ROWS;r++) {
+    for(let c=0;c<COLS;c++) {
+      if(grid[r][c]===AI) continue;
+      if(!isAdjacentToOwner(r,c,AI)) continue;
+
+      // Score: prefer neutral > player, prefer cells with more AI neighbors
+      const aiNeighbors = getNeighbors(r,c).filter(([nr,nc])=>grid[nr][nc]===AI).length;
+      const score = (grid[r][c]===NEUTRAL?2:1) + aiNeighbors * 1.5 + Math.random()*0.5;
+      if(score > bestScore) { bestScore=score; bestCell=[r,c]; }
+    }
+  }
+
+  if(bestCell) {
+    claimCell(bestCell[0], bestCell[1], AI);
+  }
+
+  aiThinking = false;
+  playerTurn = true;
+  draw(); updateHUD();
+}
+
+function endGame() {
+  gameActive = false;
+  const {player, ai} = countTiles();
+  const overlay = document.getElementById('result-overlay');
+  const win = player > ai;
+  document.getElementById('result-emoji').textContent = win ? '🏆' : '😔';
+  document.getElementById('result-text').textContent = win
+    ? `Victory! You controlled ${player} tiles vs AI's ${ai}.`
+    : player===ai
+    ? `Draw! Both controlled ${player} tiles.`
+    : `Defeat. AI controlled ${ai} tiles, you had ${player}.`;
+  overlay.classList.add('active');
+}
+
+function updateHUD() {
+  const {player,ai,neutral} = countTiles();
+  document.getElementById('your-tiles').textContent = player;
+  document.getElementById('ai-tiles').textContent = ai;
+  document.getElementById('neutral-tiles').textContent = neutral;
+  document.getElementById('round-val').textContent = `${round}/${MAX_ROUNDS}`;
+}
+
+function cellColor(v) {
+  if(v===PLAYER) return PLAYER_COLOR;
+  if(v===AI) return AI_COLOR;
+  return NEUTRAL_COLOR;
+}
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  for(let r=0;r<ROWS;r++) {
+    for(let c=0;c<COLS;c++) {
+      const x=c*CW, y=r*CH;
+      ctx.fillStyle = cellColor(grid[r][c]);
+      ctx.fillRect(x+1,y+1,CW-2,CH-2);
+
+      // Inner glow for owned
+      if(grid[r][c]!==NEUTRAL) {
+        ctx.save();
+        ctx.globalAlpha=0.35;
+        ctx.fillStyle = grid[r][c]===PLAYER ? '#60a5fa' : '#fb7185';
+        ctx.fillRect(x+3,y+3,CW-6,CH-6);
+        ctx.restore();
+      }
+
+      // Border
+      ctx.strokeStyle = BORDER_COLOR; ctx.lineWidth=1;
+      ctx.strokeRect(x,y,CW,CH);
+    }
+  }
+
+  // Territory bar at bottom
+  const {player,ai,neutral} = countTiles();
+  const total = player+ai+neutral;
+  const bH=5, bY=H-bH;
+  ctx.fillStyle='#1e293b'; ctx.fillRect(0,bY,W,bH);
+  ctx.fillStyle=PLAYER_COLOR; ctx.fillRect(0,bY,W*(player/total),bH);
+  ctx.fillStyle=AI_COLOR; ctx.fillRect(W*(player/total),bY,W*(ai/total),bH);
+}
+
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX=W/rect.width, scaleY=H/rect.height;
+  const x=(e.clientX-rect.left)*scaleX, y=(e.clientY-rect.top)*scaleY;
+  const c=Math.floor(x/CW), r=Math.floor(y/CH);
+  if(r>=0&&r<ROWS&&c>=0&&c<COLS) playerClick(r,c);
+});
+
+canvas.addEventListener('touchend', e => {
+  e.preventDefault();
+  const rect=canvas.getBoundingClientRect();
+  const scaleX=W/rect.width, scaleY=H/rect.height;
+  const x=(e.changedTouches[0].clientX-rect.left)*scaleX;
+  const y=(e.changedTouches[0].clientY-rect.top)*scaleY;
+  const c=Math.floor(x/CW), r=Math.floor(y/CH);
+  if(r>=0&&r<ROWS&&c>=0&&c<COLS) playerClick(r,c);
+},{passive:false});
+
+function startGame() {
+  initGrid(); round=0; playerTurn=true; gameActive=true;
+  updateHUD(); draw();
+}
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('active');
+  startGame();
+});
+document.getElementById('new-btn').addEventListener('click', () => {
+  document.getElementById('result-overlay').classList.remove('active');
+  startGame();
+});
+document.getElementById('play-again-btn').addEventListener('click', () => {
+  document.getElementById('result-overlay').classList.remove('active');
+  startGame();
+});
+
+// Initial draw
+for(let r=0;r<ROWS;r++){grid.push([]);for(let c=0;c<COLS;c++)grid[r].push(0);}
+draw();
+</script>
+</body>
+</html>

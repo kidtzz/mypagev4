@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Platform Adventure — Arcade</title>
+  <style>
+    :root{--bg:#0a0b10;--surface:#12141f;--panel:rgba(18,22,36,0.75);--border:rgba(255,255,255,0.07);--text:#e2e8f0;--muted:#64748b;--green:#22c55e;--yellow:#eab308;--red:#f43f5e;--blue:#3b82f6;}
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 10px 20px;overflow:hidden;}
+    .top-nav{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .back-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:30px;cursor:pointer;font-size:0.8rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;backdrop-filter:blur(12px);}
+    .back-btn:hover{border-color:var(--green);color:var(--green);}
+    h1{font-size:1.1rem;font-weight:800;background:linear-gradient(135deg,var(--green),var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .hud{width:100%;max-width:600px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 14px;display:flex;justify-content:space-around;backdrop-filter:blur(10px);margin-bottom:8px;}
+    .stat{text-align:center;}
+    .stat-lbl{font-size:0.55rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+    .stat-val{font-size:1rem;font-weight:800;font-family:monospace;}
+    canvas{display:block;border-radius:12px;border:2px solid rgba(34,197,94,0.2);box-shadow:0 0 25px rgba(34,197,94,0.07),0 12px 35px rgba(0,0,0,0.5);}
+
+    /* Mobile D-Pad */
+    .dpad{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:0 8px;}
+    .dpad-left,.dpad-right{display:flex;gap:6px;}
+    .dpad-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:#fff;font-size:1.3rem;width:58px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .1s;}
+    .dpad-btn:active,.dpad-btn.pressed{background:rgba(34,197,94,0.25);border-color:var(--green);}
+
+    .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .overlay.active{opacity:1;pointer-events:auto;}
+    .modal{background:var(--panel);border:1px solid rgba(34,197,94,0.3);border-radius:20px;padding:28px 22px;text-align:center;max-width:300px;}
+    .modal h2{font-size:1.8rem;margin-bottom:6px;}
+    .modal p{color:var(--muted);margin-bottom:16px;font-size:0.85rem;line-height:1.5;}
+    .modal-btn{background:linear-gradient(135deg,var(--green),#15803d);border:none;color:#fff;padding:11px 24px;border-radius:10px;font-size:0.95rem;font-weight:700;cursor:pointer;width:100%;margin-top:6px;}
+    .modal-btn.sec{background:rgba(255,255,255,0.07);border:1px solid var(--border);}
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="../games-all.html" class="back-btn">← Arcade</a>
+    <h1>🍄 Platform Adventure</h1>
+    <div></div>
+  </div>
+  <div class="hud">
+    <div class="stat"><div class="stat-lbl">Score</div><div class="stat-val" id="score-val" style="color:var(--yellow)">0</div></div>
+    <div class="stat"><div class="stat-lbl">Coins</div><div class="stat-val" id="coins-val" style="color:var(--yellow)">0</div></div>
+    <div class="stat"><div class="stat-lbl">Lives</div><div class="stat-val" id="lives-val" style="color:var(--red)">❤️❤️❤️</div></div>
+    <div class="stat"><div class="stat-lbl">Level</div><div class="stat-val" id="level-val" style="color:var(--green)">1</div></div>
+  </div>
+
+  <canvas id="canvas" width="560" height="320"></canvas>
+
+  <div class="dpad">
+    <div class="dpad-left">
+      <button class="dpad-btn" id="btn-left">◀</button>
+    </div>
+    <div class="dpad-right">
+      <button class="dpad-btn" id="btn-jump">⬆ Jump</button>
+      <button class="dpad-btn" id="btn-right">▶</button>
+    </div>
+  </div>
+
+  <div class="overlay active" id="overlay">
+    <div class="modal">
+      <h2>🍄 Platform Adventure</h2>
+      <p>Jump on platforms, collect coins, stomp enemies! Use Arrow Keys / WASD or the D-pad buttons below.</p>
+      <button class="modal-btn" id="start-btn">Start Game</button>
+      <button class="modal-btn sec" onclick="window.location.href='../games-all.html'">← Arcade</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="gameover-overlay">
+    <div class="modal">
+      <h2 id="go-title">💀 Game Over</h2>
+      <p id="go-msg">Score: 0</p>
+      <button class="modal-btn" id="restart-btn">Play Again</button>
+      <button class="modal-btn sec" onclick="window.location.href='../games-all.html'">← Arcade</button>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+function resize() {
+  const maxW = Math.min(window.innerWidth - 20, 600);
+  const s = maxW / 560;
+  canvas.style.width = (560*s)+'px'; canvas.style.height = (320*s)+'px';
+}
+resize(); window.addEventListener('resize', resize);
+
+// --- Constants ---
+const GRAVITY = 0.45, JUMP_FORCE = -10, PLAYER_SPEED = 3.5;
+const GROUND_Y = H - 40;
+
+// --- State ---
+let keys = {}, score=0, coins=0, lives=3, level=1, gameRunning=false, invincible=0;
+let cameraX = 0;
+const WORLD_W = 2400;
+
+// --- Player ---
+let player = {};
+function resetPlayer() {
+  player = { x:80, y:200, vx:0, vy:0, w:28, h:36, onGround:false, facingRight:true, animFrame:0 };
+}
+
+// --- Platforms ---
+let platforms = [], coins_arr = [], enemies = [], particles = [];
+
+function generateLevel(lvl) {
+  platforms = [];
+  coins_arr = [];
+  enemies = [];
+  cameraX = 0;
+
+  // Ground segments (with gaps)
+  let x = 0;
+  while(x < WORLD_W) {
+    const len = 100 + Math.floor(Math.random()*200);
+    platforms.push({x, y:GROUND_Y, w:len, h:40, color:'#1e3a1e'});
+    x += len + (Math.random()<0.4 ? 60+Math.random()*80 : 0);
+  }
+  // Floating platforms
+  for(let i=0;i<22+lvl*3;i++) {
+    const px = 200 + Math.random()*(WORLD_W-400);
+    const py = 150 + Math.random()*120;
+    const pw = 60 + Math.random()*80;
+    platforms.push({x:px, y:py, w:pw, h:14, color:'#1e3a2a'});
+    // Coins on some platforms
+    if(Math.random()<0.6) {
+      const cx = px + pw/2 - 8;
+      coins_arr.push({x:cx, y:py-24, r:8, collected:false, bob:Math.random()*Math.PI*2});
+    }
+  }
+  // Enemies
+  for(let i=0;i<6+lvl*2;i++) {
+    const ep = platforms[Math.floor(Math.random()*platforms.length)];
+    enemies.push({
+      x: ep.x + ep.w/2, y: ep.y - 28,
+      vx: (Math.random()<0.5?1:-1)*(0.8+lvl*0.2), vy:0,
+      w:24, h:26, alive:true,
+      platX:ep.x, platW:ep.w, color:'#f43f5e'
+    });
+  }
+  // Goal flag
+  platforms.push({x:WORLD_W-100, y:GROUND_Y-60, w:20, h:60, color:'#334155', isFlag:true});
+}
+
+function collidesAABB(a, b) {
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+}
+
+function update() {
+  if(!gameRunning) return;
+  if(invincible>0) invincible--;
+
+  // Input
+  const left = keys['ArrowLeft']||keys['KeyA']||keys['ml'];
+  const right = keys['ArrowRight']||keys['KeyD']||keys['mr'];
+  const jump = keys['ArrowUp']||keys['KeyW']||keys['Space']||keys['mj'];
+
+  player.vx = 0;
+  if(left) { player.vx = -PLAYER_SPEED; player.facingRight=false; }
+  if(right) { player.vx = PLAYER_SPEED; player.facingRight=true; }
+  if(jump && player.onGround) { player.vy = JUMP_FORCE; player.onGround=false; playJump(); }
+
+  player.vy += GRAVITY;
+  player.x += player.vx;
+  player.y += player.vy;
+  player.onGround = false;
+  player.animFrame = gameRunning ? (player.animFrame+0.15)%4 : 0;
+
+  // Platform collision
+  platforms.forEach(p => {
+    if(collidesAABB({...player,h:player.h-2}, p)) {
+      const overlapY = (player.y+player.h) - p.y;
+      const overlapYB = (p.y+p.h) - player.y;
+      if(overlapY > 0 && overlapY < 20 && player.vy >= 0) {
+        player.y = p.y - player.h;
+        player.vy = 0; player.onGround = true;
+        if(p.isFlag) nextLevel();
+      } else if(player.x < p.x) { player.x = p.x - player.w; }
+      else if(player.x+player.w > p.x+p.w) { player.x = p.x+p.w; }
+      else if(overlapYB>0&&overlapYB<15&&player.vy<0) { player.y=p.y+p.h; player.vy=1; }
+    }
+  });
+
+  // World bounds
+  player.x = Math.max(0, Math.min(player.x, WORLD_W-player.w));
+
+  // Fall into pit
+  if(player.y > H+50) loseLife();
+
+  // Camera
+  cameraX = Math.max(0, Math.min(player.x - W/3, WORLD_W - W));
+
+  // Coins
+  coins_arr.forEach(c => {
+    if(c.collected) return;
+    c.bob += 0.05;
+    const cy = c.y + Math.sin(c.bob)*3;
+    if(Math.hypot(player.x+player.w/2-c.x-c.r, player.y+player.h/2-cy-c.r)<c.r+14) {
+      c.collected=true; coins++; score+=50;
+      spawnParticles(c.x, c.y, '#eab308', 8);
+      playCoin();
+    }
+  });
+
+  // Enemies
+  enemies.forEach(e => {
+    if(!e.alive) return;
+    e.x += e.vx;
+    if(e.x < e.platX || e.x+e.w > e.platX+e.platW) e.vx *= -1;
+
+    if(invincible<=0 && collidesAABB(player, e)) {
+      // Stomp from above
+      if(player.vy > 0 && player.y+player.h < e.y+e.h*0.6) {
+        e.alive=false; score+=100;
+        player.vy = -6;
+        spawnParticles(e.x+e.w/2, e.y, e.color, 10);
+        playSquish();
+      } else {
+        loseLife();
+      }
+    }
+  });
+
+  // Particles
+  particles.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=0.15; p.life--; });
+  particles = particles.filter(p=>p.life>0);
+
+  updateHUD();
+}
+
+function loseLife() {
+  lives--;
+  invincible = 80;
+  resetPlayer();
+  updateHUD();
+  if(lives<=0) endGame(false);
+}
+
+function nextLevel() {
+  level++;
+  score += 500;
+  generateLevel(level);
+  resetPlayer();
+  updateHUD();
+  spawnParticles(W/2+cameraX, H/2, '#22c55e', 20);
+}
+
+function endGame(win) {
+  gameRunning = false;
+  document.getElementById('go-title').textContent = win ? '🎉 Complete!' : '💀 Game Over';
+  document.getElementById('go-msg').textContent = `Score: ${score} | Coins: ${coins}`;
+  document.getElementById('gameover-overlay').classList.add('active');
+}
+
+function spawnParticles(x, y, color, count) {
+  for(let i=0;i<count;i++) {
+    particles.push({
+      x, y, vx:(Math.random()-0.5)*5, vy:-Math.random()*5-1,
+      color, r:3+Math.random()*3, life:30+Math.floor(Math.random()*20)
+    });
+  }
+}
+
+function updateHUD() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('coins-val').textContent = coins;
+  document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0,lives));
+  document.getElementById('level-val').textContent = level;
+}
+
+// --- Audio ---
+const ACX = window.AudioContext||window.webkitAudioContext;
+let actx=null;
+function tone(freq,dur,type='square',vol=0.08) {
+  try {
+    if(!actx) actx=new ACX();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,actx.currentTime);
+    g.gain.setValueAtTime(vol,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+dur);
+  } catch(e){}
+}
+function playJump(){ tone(300,0.1,'square',0.06); setTimeout(()=>tone(400,0.08,'square',0.04),50); }
+function playCoin(){ tone(880,0.08,'sine',0.1); setTimeout(()=>tone(1100,0.1,'sine',0.08),60); }
+function playSquish(){ tone(200,0.15,'sawtooth',0.1); setTimeout(()=>tone(150,0.1,'sawtooth',0.08),80); }
+
+// --- Drawing ---
+const COLORS_BG = ['#0d1117','#111827'];
+let bgFrame = 0;
+
+function draw() {
+  bgFrame++;
+  // Sky
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#0d1b2a'); grad.addColorStop(1,'#1a1f2e');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+  // Stars
+  ctx.fillStyle='rgba(255,255,255,0.4)';
+  for(let i=0;i<30;i++){
+    const sx=(i*137+100)%W, sy=(i*89+50)%(H*0.6);
+    ctx.fillRect(sx,sy,1,1);
+  }
+
+  ctx.save();
+  ctx.translate(-cameraX, 0);
+
+  // Platforms
+  platforms.forEach(p => {
+    if(p.x+p.w < cameraX-10 || p.x > cameraX+W+10) return;
+    if(p.isFlag) {
+      // Flag pole
+      ctx.fillStyle='#475569'; ctx.fillRect(p.x,p.y,8,p.h);
+      ctx.fillStyle='#22c55e'; ctx.fillRect(p.x+8,p.y,24,16);
+      ctx.fillStyle='rgba(34,197,94,0.3)';
+      ctx.fillRect(p.x,p.y,32,p.h);
+    } else {
+      ctx.fillStyle=p.color;
+      ctx.beginPath(); ctx.roundRect(p.x,p.y,p.w,p.h,p.h<20?4:3); ctx.fill();
+      // Grass top for ground
+      if(p.h>20) {
+        ctx.fillStyle='#22c55e';
+        ctx.fillRect(p.x,p.y,p.w,6);
+      }
+    }
+  });
+
+  // Coins
+  coins_arr.forEach(c => {
+    if(c.collected) return;
+    const cy = c.y + Math.sin(c.bob)*3;
+    ctx.save();
+    ctx.shadowColor='#eab308'; ctx.shadowBlur=10;
+    ctx.fillStyle='#eab308';
+    ctx.beginPath(); ctx.arc(c.x+c.r, cy+c.r, c.r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.5)';
+    ctx.beginPath(); ctx.arc(c.x+c.r-2, cy+c.r-2, c.r*0.35, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // Enemies
+  enemies.forEach(e => {
+    if(!e.alive) return;
+    ctx.save();
+    ctx.fillStyle=e.color;
+    ctx.shadowColor=e.color; ctx.shadowBlur=8;
+    ctx.beginPath(); ctx.roundRect(e.x,e.y,e.w,e.h,6); ctx.fill();
+    ctx.shadowBlur=0;
+    // Eyes
+    ctx.fillStyle='white';
+    ctx.fillRect(e.x+5,e.y+6,5,5); ctx.fillRect(e.x+14,e.y+6,5,5);
+    ctx.fillStyle='#1a1a2e';
+    ctx.fillRect(e.x+6,e.y+7,3,3); ctx.fillRect(e.x+15,e.y+7,3,3);
+    ctx.restore();
+  });
+
+  // Player
+  ctx.save();
+  const alpha = invincible>0 ? (Math.sin(bgFrame*0.5)*0.5+0.5) : 1;
+  ctx.globalAlpha=alpha;
+  if(!player.facingRight) { ctx.scale(-1,1); ctx.translate(-(player.x*2+player.w),0); }
+  else ctx.translate(0,0);
+
+  // Body
+  ctx.shadowColor='#22c55e'; ctx.shadowBlur=10;
+  ctx.fillStyle='#22c55e';
+  ctx.beginPath(); ctx.roundRect(player.facingRight?player.x:-(player.x+player.w), player.y, player.w, player.h, 6); ctx.fill();
+  ctx.shadowBlur=0;
+
+  // Hat
+  const px = player.facingRight ? player.x : -(player.x+player.w);
+  ctx.fillStyle='#dc2626'; ctx.fillRect(px+2, player.y-8, player.w-4, 8);
+  ctx.fillRect(px-2, player.y-12, player.w+4, 5);
+
+  // Eyes
+  ctx.fillStyle='white';
+  ctx.fillRect(px+16, player.y+8, 6, 7);
+  ctx.fillStyle='#1a1a2e';
+  ctx.fillRect(px+18, player.y+10, 3, 4);
+
+  ctx.restore();
+
+  // Particles
+  particles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = p.life/40;
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // World end marker
+  ctx.fillStyle='rgba(34,197,94,0.4)';
+  ctx.font='700 14px monospace';
+  ctx.fillText('🏁 GOAL', WORLD_W-95, GROUND_Y-70);
+
+  ctx.restore();
+
+  // HUD overlay: progress bar
+  const progress = (player.x+cameraX) / WORLD_W;
+  ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fillRect(0,0,W,4);
+  ctx.fillStyle='#22c55e'; ctx.fillRect(0,0,W*progress,4);
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.fillRect(W*progress-1,0,2,4);
+}
+
+let lastTime=0;
+function loop(ts) {
+  if(ts-lastTime > 16) { update(); draw(); lastTime=ts; }
+  requestAnimationFrame(loop);
+}
+
+// Keyboard
+window.addEventListener('keydown', e => { keys[e.code]=true; if(['Space','ArrowUp','ArrowDown'].includes(e.code)) e.preventDefault(); });
+window.addEventListener('keyup', e => { keys[e.code]=false; });
+
+// D-pad touch
+function bindBtn(id, key) {
+  const btn = document.getElementById(id);
+  btn.addEventListener('touchstart', e => { e.preventDefault(); keys[key]=true; btn.classList.add('pressed'); }, {passive:false});
+  btn.addEventListener('touchend', e => { e.preventDefault(); keys[key]=false; btn.classList.remove('pressed'); }, {passive:false});
+  btn.addEventListener('mousedown', () => { keys[key]=true; btn.classList.add('pressed'); });
+  btn.addEventListener('mouseup', () => { keys[key]=false; btn.classList.remove('pressed'); });
+}
+bindBtn('btn-left','ml');
+bindBtn('btn-right','mr');
+bindBtn('btn-jump','mj');
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('active');
+  score=0; coins=0; lives=3; level=1;
+  generateLevel(level); resetPlayer(); updateHUD();
+  gameRunning=true;
+});
+
+document.getElementById('restart-btn').addEventListener('click', () => {
+  document.getElementById('gameover-overlay').classList.remove('active');
+  score=0; coins=0; lives=3; level=1;
+  generateLevel(level); resetPlayer(); updateHUD();
+  gameRunning=true;
+});
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

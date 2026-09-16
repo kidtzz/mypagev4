@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chain Reaction — Arcade</title>
+  <style>
+    :root{--bg:#0a0b12;--surface:#12141f;--panel:rgba(18,22,36,0.75);--border:rgba(255,255,255,0.07);--text:#e2e8f0;--muted:#64748b;--pink:#ec4899;--orange:#f97316;--yellow:#eab308;}
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px 10px 40px;background:radial-gradient(circle at 50% 30%,rgba(236,72,153,0.07) 0%,transparent 55%);}
+    .top-nav{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+    .back-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:7px 16px;border-radius:30px;cursor:pointer;font-size:0.82rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(12px);}
+    .back-btn:hover{border-color:var(--pink);color:var(--pink);}
+    h1{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--pink),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .hud{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-around;backdrop-filter:blur(10px);margin-bottom:12px;}
+    .stat{text-align:center;}
+    .stat-lbl{font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+    .stat-val{font-size:1.1rem;font-weight:800;font-family:monospace;}
+    canvas{display:block;border-radius:14px;border:2px solid rgba(236,72,153,0.2);box-shadow:0 0 30px rgba(236,72,153,0.08),0 16px 40px rgba(0,0,0,0.5);cursor:crosshair;}
+    .info{width:100%;max-width:520px;text-align:center;font-size:0.75rem;color:var(--muted);margin-top:10px;line-height:1.5;}
+    .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .overlay.active{opacity:1;pointer-events:auto;}
+    .modal{background:var(--panel);border:1px solid rgba(236,72,153,0.3);border-radius:20px;padding:28px 24px;text-align:center;max-width:300px;}
+    .modal h2{font-size:1.8rem;margin-bottom:6px;}
+    .modal p{color:var(--muted);margin-bottom:20px;font-size:0.85rem;}
+    .modal-btn{background:linear-gradient(135deg,var(--pink),#be185d);border:none;color:#fff;padding:12px 28px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;margin-top:6px;}
+    .modal-btn.sec{background:rgba(255,255,255,0.07);border:1px solid var(--border);}
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="../games-all.html" class="back-btn">← Arcade</a>
+    <h1>🧨 Chain Reaction</h1>
+    <div></div>
+  </div>
+  <div class="hud">
+    <div class="stat"><div class="stat-lbl">Score</div><div class="stat-val" id="score-val" style="color:var(--pink)">0</div></div>
+    <div class="stat"><div class="stat-lbl">Level</div><div class="stat-val" id="level-val" style="color:var(--yellow)">1</div></div>
+    <div class="stat"><div class="stat-lbl">Clicks Left</div><div class="stat-val" id="clicks-val" style="color:var(--orange)">3</div></div>
+    <div class="stat"><div class="stat-lbl">Best</div><div class="stat-val" id="best-val">0</div></div>
+  </div>
+  <canvas id="canvas" width="480" height="380"></canvas>
+  <div class="info">Click anywhere to trigger an explosion. Chain it through bubbles! Clear the target count to advance.</div>
+
+  <div class="overlay active" id="overlay">
+    <div class="modal">
+      <h2>🧨 Chain Reaction</h2>
+      <p>Click to create an explosion. Expanding blasts trigger nearby bubbles — chain them all! Use limited clicks wisely.</p>
+      <button class="modal-btn" id="start-btn">Start Game</button>
+      <button class="modal-btn sec" onclick="window.location.href='../games-all.html'">← Arcade</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="win-overlay">
+    <div class="modal">
+      <h2 id="result-emoji">🎉</h2>
+      <p id="result-msg">Level cleared!</p>
+      <button class="modal-btn" id="next-btn">Next Level</button>
+      <button class="modal-btn sec" id="retry-btn">Retry</button>
+    </div>
+  </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+function resize() {
+  const maxW = Math.min(window.innerWidth - 20, 520);
+  const s = maxW / 480;
+  canvas.style.width = (480*s)+'px'; canvas.style.height = (380*s)+'px';
+}
+resize(); window.addEventListener('resize', resize);
+
+// Audio
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+function playTone(freq, dur, type='sine') {
+  try {
+    if(!actx) actx = new AudioCtx();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
+    g.gain.setValueAtTime(0.15, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+dur);
+  } catch(e) {}
+}
+
+let level=1, score=0, clicksLeft=3, best=parseInt(localStorage.getItem('chain_best')||'0');
+let bubbles=[], explosions=[], gameActive=false;
+let targetCount=5;
+
+const COLORS = ['#ec4899','#f97316','#eab308','#22c55e','#3b82f6','#a855f7','#06b6d4'];
+
+function levelTarget(lvl) { return 5 + lvl * 3; }
+function levelClicks(lvl) { return Math.max(1, 3 + Math.floor(lvl/3)); }
+function levelBubbles(lvl) { return 15 + lvl * 5; }
+
+function spawnBubbles() {
+  bubbles = [];
+  const count = levelBubbles(level);
+  for(let i=0;i<count;i++) {
+    const r = 12 + Math.random()*16;
+    bubbles.push({
+      x: r + Math.random()*(W-r*2),
+      y: r + Math.random()*(H-r*2),
+      r, maxR: r,
+      color: COLORS[Math.floor(Math.random()*COLORS.length)],
+      alive: true, popping: false, popR: 0
+    });
+  }
+}
+
+function initLevel() {
+  targetCount = levelTarget(level);
+  clicksLeft = levelClicks(level);
+  explosions = [];
+  spawnBubbles();
+  gameActive = true;
+  updateHUD();
+}
+
+function updateHUD() {
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('level-val').textContent = level;
+  document.getElementById('clicks-val').textContent = clicksLeft;
+  document.getElementById('best-val').textContent = best;
+}
+
+// Explosion object
+function createExplosion(x, y, maxR=55) {
+  return { x, y, r: 5, maxR, growing: true, done: false };
+}
+
+function triggerClick(x, y) {
+  if(!gameActive || clicksLeft <= 0) return;
+  clicksLeft--;
+  explosions.push(createExplosion(x, y));
+  playTone(300, 0.25, 'triangle');
+  updateHUD();
+}
+
+let popped = 0;
+function update() {
+  // Grow explosions
+  explosions.forEach(exp => {
+    if(!exp.growing) return;
+    exp.r += 4;
+    if(exp.r >= exp.maxR) { exp.growing = false; exp.done = true; }
+
+    // Check bubble collisions
+    bubbles.forEach(b => {
+      if(!b.alive || b.popping) return;
+      const dx = b.x - exp.x, dy = b.y - exp.y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist < exp.r + b.r) {
+        b.popping = true; b.popR = b.r;
+        // Create chain explosion
+        setTimeout(() => {
+          if(!b.alive) return;
+          b.alive = false;
+          explosions.push(createExplosion(b.x, b.y, b.maxR * 2.2));
+          popped++;
+          score += 10 * level;
+          playTone(440 + popped*30, 0.15, 'sine');
+          updateHUD();
+          checkEnd();
+        }, 100);
+      }
+    });
+  });
+
+  // Remove done explosions
+  explosions = explosions.filter(e => !e.done || e.r < e.maxR + 5);
+
+  // Pop animation
+  bubbles.forEach(b => {
+    if(b.popping && b.alive) {
+      b.popR += 2.5;
+      if(b.popR > b.maxR * 2) b.alive = false;
+    }
+  });
+}
+
+function checkEnd() {
+  if(!gameActive) return;
+  const alive = bubbles.filter(b=>b.alive).length;
+  const totalPopped = levelBubbles(level) - alive;
+
+  if(totalPopped >= targetCount) {
+    gameActive = false;
+    showResult(true);
+    return;
+  }
+
+  // No more clicks and no active explosions
+  if(clicksLeft <= 0 && explosions.every(e=>e.done)) {
+    setTimeout(() => {
+      if(!gameActive) return;
+      if(totalPopped < targetCount) {
+        gameActive = false;
+        showResult(false);
+      }
+    }, 800);
+  }
+}
+
+function showResult(win) {
+  const overlay = document.getElementById('win-overlay');
+  document.getElementById('result-emoji').textContent = win ? '🎉' : '💥';
+  document.getElementById('result-msg').textContent = win
+    ? `Level ${level} cleared! +${(levelBubbles(level)-bubbles.filter(b=>b.alive).length)*10*level} pts`
+    : `Only ${levelBubbles(level)-bubbles.filter(b=>b.alive).length}/${targetCount} bubbles popped. Try again!`;
+  document.getElementById('next-btn').style.display = win ? 'block' : 'none';
+  document.getElementById('retry-btn').textContent = win ? 'Replay Level' : 'Try Again';
+  if(score > best) { best = score; localStorage.setItem('chain_best', best); }
+  overlay.classList.add('active');
+  updateHUD();
+}
+
+function draw() {
+  ctx.fillStyle = '#0a0b12'; ctx.fillRect(0,0,W,H);
+
+  // Grid dots
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for(let x=20;x<W;x+=30) for(let y=20;y<H;y+=30) {
+    ctx.beginPath(); ctx.arc(x,y,1,0,Math.PI*2); ctx.fill();
+  }
+
+  // Target indicator
+  const popped = levelBubbles(level) - bubbles.filter(b=>b.alive).length;
+  const pct = Math.min(popped/targetCount,1);
+  ctx.fillStyle = 'rgba(236,72,153,0.08)';
+  ctx.fillRect(0, H-6, W*pct, 6);
+  ctx.fillStyle = 'rgba(236,72,153,0.7)';
+  ctx.fillRect(0, H-6, W*pct, 6);
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.fillRect(W*pct-1, H-8, 2, 8);
+  ctx.font='700 11px monospace'; ctx.fillStyle='rgba(255,255,255,0.3)';
+  ctx.fillText(`${popped}/${targetCount}`, 8, H-10);
+
+  // Bubbles
+  bubbles.forEach(b => {
+    if(!b.alive && !b.popping) return;
+    const r = b.popping ? b.popR : b.r;
+    const alpha = b.popping ? Math.max(0, 1 - (b.popR - b.maxR)/b.maxR) : 1;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Glow
+    ctx.shadowColor = b.color; ctx.shadowBlur = 12;
+    ctx.fillStyle = b.color + '55';
+    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI*2); ctx.fill();
+    // Border
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = b.color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI*2); ctx.stroke();
+    // Shine
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath(); ctx.arc(b.x - r*0.25, b.y - r*0.25, r*0.3, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // Explosions
+  explosions.forEach(exp => {
+    if(exp.done) return;
+    const pct = exp.r / exp.maxR;
+    const alpha = 1 - pct;
+    ctx.save();
+    const grad = ctx.createRadialGradient(exp.x, exp.y, 0, exp.x, exp.y, exp.r);
+    grad.addColorStop(0, `rgba(255,200,50,${alpha*0.6})`);
+    grad.addColorStop(0.4, `rgba(236,72,153,${alpha*0.5})`);
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(exp.x, exp.y, exp.r, 0, Math.PI*2); ctx.fill();
+    // Ring
+    ctx.strokeStyle = `rgba(255,200,50,${alpha})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(exp.x, exp.y, exp.r, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function loop() {
+  update(); draw();
+  requestAnimationFrame(loop);
+}
+
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width, scaleY = H / rect.height;
+  const x = (e.clientX - rect.left) * scaleX;
+  const y = (e.clientY - rect.top) * scaleY;
+  triggerClick(x, y);
+});
+
+canvas.addEventListener('touchend', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = W / rect.width, scaleY = H / rect.height;
+  const x = (e.changedTouches[0].clientX - rect.left) * scaleX;
+  const y = (e.changedTouches[0].clientY - rect.top) * scaleY;
+  triggerClick(x, y);
+}, {passive:false});
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('active');
+  popped = 0; score = 0; level = 1; initLevel();
+});
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  document.getElementById('win-overlay').classList.remove('active');
+  level++; popped = 0; initLevel();
+});
+
+document.getElementById('retry-btn').addEventListener('click', () => {
+  document.getElementById('win-overlay').classList.remove('active');
+  popped = 0; initLevel();
+});
+
+loop();
+</script>
+</body>
+</html>

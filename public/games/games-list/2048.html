@@ -829,7 +829,9 @@
 
       DOM.winOverlay.classList.remove('active');
       DOM.loseOverlay.classList.remove('active');
+      // Clear any existing timer before starting a new one (prevents timer leak)
       clearInterval(state.timerInterval);
+      state.timerInterval = null;
     }
 
     function startTimer() {
@@ -998,6 +1000,10 @@
       DOM.score.innerText = state.score;
       DOM.moves.innerText = state.moves;
 
+      // Compute gap total: gap between 4 cols = 3 * gapPx, get from CSS var or use fixed 10px
+      const gap = 10; // matches grid-container gap
+      const totalGap = gap * (SIZE - 1);
+
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           let value = state.grid[r][c];
@@ -1006,10 +1012,10 @@
             tileEl.className = `tile tile-${value > 2048 ? 'super' : value}`;
             tileEl.innerText = value;
 
-            let topPct = r * 25;
-            let leftPct = c * 25;
-            tileEl.style.top = `calc(${topPct}% + ${5 - (r * 2.5)}px)`;
-            tileEl.style.left = `calc(${leftPct}% + ${5 - (c * 2.5)}px)`;
+            // Accurate positioning: tile = (cellSize + gap) * index
+            // Cell size = (100% - totalGap) / SIZE
+            tileEl.style.top = `calc((100% - ${totalGap}px) / ${SIZE} * ${r} + ${gap * r}px)`;
+            tileEl.style.left = `calc((100% - ${totalGap}px) / ${SIZE} * ${c} + ${gap * c}px)`;
 
             DOM.tileContainer.appendChild(tileEl);
           }
@@ -1075,7 +1081,13 @@
           state.grid = state.history.grid.map(row => [...row]);
           state.score = state.history.score;
           state.moves = state.history.moves;
+          // Restore game state flags so undo doesn't leave game stuck
+          state.gameOver = false;
+          state.won = false;
+          state.continuePlaying = false;
           state.history = null;
+          DOM.winOverlay.classList.remove('active');
+          DOM.loseOverlay.classList.remove('active');
           renderBoard();
         }
       });

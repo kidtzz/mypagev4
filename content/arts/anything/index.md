@@ -12,3 +12,6 @@ Here-->
 
 Here-->
 [Just-note](/anote/just-note.html)
+
+Here-->
+[Daily Chunks](/english/chunks/daily-chunks.html)
