@@ -2,22 +2,22 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Avdf on Arch-Kidtz</title>
-    <link>http://localhost:1313/tags/avdf/</link>
+    <link>https://kidtz.netlify.app/tags/avdf/</link>
     <description>Recent content in Avdf on Arch-Kidtz</description>
     <image>
       <title>Arch-Kidtz</title>
-      <url>http://localhost:1313/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</url>
-      <link>http://localhost:1313/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</link>
+      <url>https://kidtz.netlify.app/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</url>
+      <link>https://kidtz.netlify.app/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</link>
     </image>
-    <generator>Hugo -- 0.147.7</generator>
+    <generator>Hugo -- 0.150.0</generator>
     <language>en</language>
     <lastBuildDate>Wed, 24 Sep 2025 13:39:51 +0700</lastBuildDate>
-    <atom:link href="http://localhost:1313/tags/avdf/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://kidtz.netlify.app/tags/avdf/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Upgrade In-place AVDF 20.12 to 20.15</title>
-      <link>http://localhost:1313/posts/oracle-patch-avdf/</link>
+      <link>https://kidtz.netlify.app/posts/oracle-patch-avdf/</link>
       <pubDate>Wed, 24 Sep 2025 13:39:51 +0700</pubDate>
-      <guid>http://localhost:1313/posts/oracle-patch-avdf/</guid>
+      <guid>https://kidtz.netlify.app/posts/oracle-patch-avdf/</guid>
       <description>&lt;h2 id=&#34;summary&#34;&gt;Summary&lt;/h2&gt;
 &lt;p&gt;This runbook provides a clear and ordered sequence for upgrading &lt;strong&gt;Oracle Audit Vault &amp;amp; Database Firewall (AVDF)&lt;/strong&gt; from &lt;strong&gt;20.12 to 20.15&lt;/strong&gt;. It covers:&lt;/p&gt;
 &lt;ul&gt;

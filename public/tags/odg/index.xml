@@ -2,22 +2,22 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Odg on Arch-Kidtz</title>
-    <link>http://localhost:1313/tags/odg/</link>
+    <link>https://kidtz.netlify.app/tags/odg/</link>
     <description>Recent content in Odg on Arch-Kidtz</description>
     <image>
       <title>Arch-Kidtz</title>
-      <url>http://localhost:1313/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</url>
-      <link>http://localhost:1313/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</link>
+      <url>https://kidtz.netlify.app/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</url>
+      <link>https://kidtz.netlify.app/%3Clink%20or%20path%20of%20image%20for%20opengraph,%20twitter-cards%3E</link>
     </image>
-    <generator>Hugo -- 0.147.7</generator>
+    <generator>Hugo -- 0.150.0</generator>
     <language>en</language>
     <lastBuildDate>Mon, 06 Oct 2025 14:47:16 +0700</lastBuildDate>
-    <atom:link href="http://localhost:1313/tags/odg/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://kidtz.netlify.app/tags/odg/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Oracle Data Guard Switchover and Switchback Manual</title>
-      <link>http://localhost:1313/posts/oracle-switchover-back/</link>
+      <link>https://kidtz.netlify.app/posts/oracle-switchover-back/</link>
       <pubDate>Mon, 06 Oct 2025 14:47:16 +0700</pubDate>
-      <guid>http://localhost:1313/posts/oracle-switchover-back/</guid>
+      <guid>https://kidtz.netlify.app/posts/oracle-switchover-back/</guid>
       <description>&lt;h2 id=&#34;summary&#34;&gt;Summary&lt;/h2&gt;
 &lt;p&gt;&lt;strong&gt;Switchover:&lt;/strong&gt;&lt;br&gt;
 Switchover in Oracle Data Guard is a planned role transition between primary and standby databases without data loss or downtime. It is used for maintenance, testing, or planned failover. After switchover, the standby becomes the primary and the original primary becomes the standby.&lt;/p&gt;
@@ -26,9 +26,9 @@ Switchback is the reverse process of switchover, restoring the original primary 
     </item>
     <item>
       <title>Oracle Data Guard in RAC</title>
-      <link>http://localhost:1313/posts/oracle-odg-rac/</link>
+      <link>https://kidtz.netlify.app/posts/oracle-odg-rac/</link>
       <pubDate>Wed, 24 Sep 2025 13:39:27 +0700</pubDate>
-      <guid>http://localhost:1313/posts/oracle-odg-rac/</guid>
+      <guid>https://kidtz.netlify.app/posts/oracle-odg-rac/</guid>
       <description>&lt;hr&gt;
 &lt;h2 id=&#34;summary&#34;&gt;Summary&lt;/h2&gt;
 &lt;p&gt;This guide provides a structured procedure for configuring &lt;strong&gt;Oracle Data Guard&lt;/strong&gt; in a &lt;strong&gt;Real Application Clusters (RAC)&lt;/strong&gt; environment. It includes prerequisites, database and parameter setup, listener and network configuration, preparing the standby instance (with pfile details), enabling managed recovery, and final verification. Following these steps ensures a robust disaster recovery solution with synchronized primary and standby databases.&lt;/p&gt;

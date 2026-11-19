@@ -4,10 +4,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>Study Timer</title>
 </head>
 
 <style>
+  :root {
+    --bg-color: #f5f6f8;
+    --card-bg: #ffffff;
+    --border-color: rgba(0, 0, 0, 0.06);
+    --text-main: #18181b;
+    --text-muted: #52525b;
+    --text-dim: #a1a1aa;
+    --accent-color: #ffffff;
+    --accent-hover: #f4f4f5;
+    --accent-text: #18181b;
+    --btn-bg: #ffffff;
+    --btn-hover: #f4f4f5;
+    --btn-border: none;
+    --input-bg: #f8fafc;
+    --input-border: 1px solid rgba(0, 0, 0, 0.06);
+    --input-shadow: none;
+    --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+    --card-inset: none;
+    --badge-active-bg: #ffffff;
+    --badge-active-border: rgba(0, 0, 0, 0.08);
+    --fog-opacity: 0.12;
+  }
+
+  [data-theme="charcoal"] {
+    --bg-color: #121212;
+    --card-bg: rgba(28, 28, 28, 0.6);
+    --border-color: rgba(255, 255, 255, 0.08);
+    --text-main: #f0f0f0;
+    --text-muted: #a0a0a0;
+    --text-dim: #606060;
+    --accent-color: #e0e0e0;
+    --accent-hover: #ffffff;
+    --accent-text: #121212;
+    --btn-bg: rgba(255, 255, 255, 0.05);
+    --btn-hover: rgba(255, 255, 255, 0.1);
+    --btn-border: 1px solid var(--border-color);
+    --btn-shadow: none;
+    --input-bg: rgba(255, 255, 255, 0.03);
+    --input-border: 1px solid var(--border-color);
+    --input-shadow: none;
+    --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    --card-inset: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    --badge-active-bg: rgba(255, 255, 255, 0.08);
+    --badge-active-border: rgba(255, 255, 255, 0.22);
+    --fog-opacity: 0.06;
+  }
+
   [data-theme="nord-dark"] {
     --bg-color: #2e3440;
     --card-bg: rgba(46, 52, 64, 0.5);
@@ -20,6 +67,15 @@
     --accent-text: #2e3440;
     --btn-bg: rgba(216, 222, 233, 0.05);
     --btn-hover: rgba(216, 222, 233, 0.1);
+    --btn-border: 1px solid var(--border-color);
+    --btn-shadow: none;
+    --input-bg: rgba(255, 255, 255, 0.03);
+    --input-border: 1px solid var(--border-color);
+    --input-shadow: none;
+    --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    --card-inset: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    --badge-active-bg: rgba(255, 255, 255, 0.08);
+    --badge-active-border: rgba(255, 255, 255, 0.22);
     --fog-opacity: 0.08;
   }
 
@@ -35,6 +91,15 @@
     --accent-text: #282a36;
     --btn-bg: rgba(255, 255, 255, 0.04);
     --btn-hover: rgba(255, 255, 255, 0.08);
+    --btn-border: 1px solid var(--border-color);
+    --btn-shadow: none;
+    --input-bg: rgba(255, 255, 255, 0.03);
+    --input-border: 1px solid var(--border-color);
+    --input-shadow: none;
+    --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    --card-inset: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    --badge-active-bg: rgba(255, 255, 255, 0.08);
+    --badge-active-border: rgba(255, 255, 255, 0.22);
     --fog-opacity: 0.1;
   }
 
@@ -50,6 +115,15 @@
     --accent-text: #141c16;
     --btn-bg: rgba(255, 255, 255, 0.03);
     --btn-hover: rgba(255, 255, 255, 0.07);
+    --btn-border: 1px solid var(--border-color);
+    --btn-shadow: none;
+    --input-bg: rgba(255, 255, 255, 0.03);
+    --input-border: 1px solid var(--border-color);
+    --input-shadow: none;
+    --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    --card-inset: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    --badge-active-bg: rgba(255, 255, 255, 0.08);
+    --badge-active-border: rgba(255, 255, 255, 0.22);
     --fog-opacity: 0.15;
   }
 
@@ -65,6 +139,15 @@
     --accent-text: #1a1614;
     --btn-bg: rgba(255, 255, 255, 0.03);
     --btn-hover: rgba(255, 255, 255, 0.07);
+    --btn-border: 1px solid var(--border-color);
+    --btn-shadow: none;
+    --input-bg: rgba(255, 255, 255, 0.03);
+    --input-border: 1px solid var(--border-color);
+    --input-shadow: none;
+    --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    --card-inset: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    --badge-active-bg: rgba(255, 255, 255, 0.08);
+    --badge-active-border: rgba(255, 255, 255, 0.22);
     --fog-opacity: 0.12;
   }
 
@@ -80,6 +163,15 @@
     --accent-text: #ffffff;
     --btn-bg: rgba(0, 240, 255, 0.03);
     --btn-hover: rgba(255, 0, 127, 0.1);
+    --btn-border: 1px solid var(--border-color);
+    --btn-shadow: none;
+    --input-bg: rgba(255, 255, 255, 0.03);
+    --input-border: 1px solid var(--border-color);
+    --input-shadow: none;
+    --card-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    --card-inset: inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    --badge-active-bg: rgba(255, 255, 255, 0.08);
+    --badge-active-border: rgba(255, 255, 255, 0.22);
     --fog-opacity: 0.2;
   }
 
@@ -179,12 +271,11 @@
     width: 100%;
     max-width: 480px;
     text-align: center;
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4),
-      inset 0 1px 2px rgba(255, 255, 255, 0.05);
+    box-shadow: var(--card-shadow), var(--card-inset);
     animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     z-index: 2;
-    transition: background 0.5s, border-color 0.5s, max-width 0.5s, padding 0.5s;
+    transition: background 0.5s, border-color 0.5s, max-width 0.5s, padding 0.5s, box-shadow 0.5s;
   }
 
   /* --- THEME PICKER DOTS --- */
@@ -200,7 +291,8 @@
     height: 14px;
     border-radius: 50%;
     cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1.5px solid rgba(125, 125, 125, 0.25);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     transition: transform 0.2s, border-color 0.2s;
   }
 
@@ -231,8 +323,51 @@
     font-weight: 400;
     display: flex;
     justify-content: center;
+    align-items: center;
     gap: 12px;
     transition: color 0.5s;
+    flex-wrap: wrap;
+  }
+
+  .wake-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-family: inherit;
+    color: var(--text-dim);
+    background: var(--btn-bg);
+    border: var(--btn-border);
+    padding: 3px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: var(--btn-shadow);
+    transition: all 0.25s ease;
+    line-height: 1.4;
+  }
+
+  .wake-lock-badge:hover {
+    background: var(--btn-hover);
+    color: var(--text-main);
+  }
+
+  .wake-lock-badge.active {
+    color: var(--text-main);
+    border-color: var(--badge-active-border);
+    background: var(--badge-active-bg);
+  }
+
+  .wake-lock-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--text-dim);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .wake-lock-badge.active .wake-lock-dot {
+    background-color: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
   }
 
   /* --- RESPONSIVE LARGE TIMER DISPLAY --- */
@@ -301,8 +436,8 @@
 
   .input-group input {
     width: 100%;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    border: var(--input-border);
     border-radius: 14px;
     padding: 14px;
     color: var(--text-main);
@@ -314,7 +449,7 @@
   }
 
   .input-group input:focus {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--btn-hover);
     border-color: var(--accent-color);
   }
 
@@ -339,14 +474,15 @@
 
   .btn {
     background: var(--btn-bg);
-    border: 1px solid var(--border-color);
+    border: var(--btn-border);
     border-radius: 16px;
     color: var(--text-main);
     padding: 18px;
     font-size: 1.02rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s, border-color 0.5s, color 0.5s, padding 0.5s, font-size 0.5s;
+    box-shadow: var(--btn-shadow);
+    transition: background 0.2s, transform 0.1s, border-color 0.5s, color 0.5s, padding 0.5s, font-size 0.5s, box-shadow 0.2s;
     outline: none;
     width: 100%;
   }
@@ -363,7 +499,8 @@
     background: var(--accent-color);
     color: var(--accent-text);
     font-weight: 600;
-    border: none;
+    border: var(--btn-border);
+    box-shadow: var(--btn-shadow);
   }
 
   .btn-primary:hover {
@@ -453,8 +590,9 @@
 
   <div class="timer-card">
     <div class="theme-picker">
-      <div class="theme-dot active" data-theme-name="charcoal" style="background-color: #252525;" title="Charcoal">
-      </div>
+      <div class="theme-dot active" data-theme-name="light"
+        style="background-color: #ffffff; border: 1.5px solid #cbd5e1;" title="Light (Default)"></div>
+      <div class="theme-dot" data-theme-name="charcoal" style="background-color: #1a1a1a;" title="Charcoal"></div>
       <div class="theme-dot" data-theme-name="nord-dark" style="background-color: #3b4252;" title="Nord Dark"></div>
       <div class="theme-dot" data-theme-name="dracula" style="background-color: #6272a4;" title="Dracula"></div>
       <div class="theme-dot" data-theme-name="forest" style="background-color: #1c261f;" title="Deep Forest"></div>
@@ -467,6 +605,12 @@
       <span id="current-date">--/--/----</span>
       <span>•</span>
       <span id="current-time">00:00:00</span>
+      <span>•</span>
+      <button id="wake-lock-btn" class="wake-lock-badge active"
+        title="Screen lock prevented (screen stays awake). Click to toggle.">
+        <span class="wake-lock-dot"></span>
+        <span id="wake-lock-label">ON</span>
+      </button>
     </div>
 
     <div class="timer-display" id="display">00:00:00</div>
@@ -507,6 +651,10 @@
   let lastTimestamp = 0;
   let animationFrameId = null;
 
+  // --- WAKE LOCK STATE (NO LOCK SCREEN) ---
+  let wakeLock = null;
+  let wakeLockEnabled = true;
+
   // --- DOM REFERENCE NODES ---
   const hoursInput = document.getElementById('hours');
   const minutesInput = document.getElementById('minutes');
@@ -524,6 +672,9 @@
   const currentDateEl = document.getElementById('current-date');
   const currentTimeEl = document.getElementById('current-time');
   const themeDots = document.querySelectorAll('.theme-dot');
+
+  const wakeLockBtn = document.getElementById('wake-lock-btn');
+  const wakeLockLabel = document.getElementById('wake-lock-label');
 
   // --- BROWSER NATIVE AUDIO DRIVER ---
   function playBeep() {
@@ -595,10 +746,75 @@
     animationFrameId = requestAnimationFrame(timerLoop);
   }
 
+  // --- SCREEN WAKE LOCK (KEEP SCREEN AWAKE / NO LOCK SCREEN) ---
+  function updateWakeLockUI() {
+    if (!wakeLockBtn) return;
+    if (!('wakeLock' in navigator)) {
+      wakeLockBtn.classList.remove('active');
+      wakeLockBtn.title = 'Screen Wake Lock is not supported on this browser';
+      if (wakeLockLabel) wakeLockLabel.textContent = ' N/A';
+      return;
+    }
+
+    if (wakeLock !== null && !wakeLock.released) {
+      wakeLockBtn.classList.add('active');
+      wakeLockBtn.title = 'Screen lock prevented (screen stays awake). Click to allow sleep.';
+      if (wakeLockLabel) wakeLockLabel.textContent = 'on';
+    } else {
+      wakeLockBtn.classList.remove('active');
+      wakeLockBtn.title = 'Screen sleep allowed. Click to keep screen awake.';
+      if (wakeLockLabel) wakeLockLabel.textContent = 'off';
+    }
+  }
+
+  async function requestWakeLock() {
+    if (!wakeLockEnabled) return;
+    if ('wakeLock' in navigator) {
+      try {
+        if (wakeLock !== null && !wakeLock.released) {
+          updateWakeLockUI();
+          return;
+        }
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => {
+          wakeLock = null;
+          updateWakeLockUI();
+        });
+        updateWakeLockUI();
+      } catch (err) {
+        // May fail if battery saver is on or page has no user interaction yet
+        wakeLock = null;
+        updateWakeLockUI();
+      }
+    } else {
+      updateWakeLockUI();
+    }
+  }
+
+  async function releaseWakeLock() {
+    if (wakeLock !== null) {
+      try {
+        await wakeLock.release();
+      } catch (e) { }
+      wakeLock = null;
+    }
+    updateWakeLockUI();
+  }
+
+  function toggleWakeLock() {
+    wakeLockEnabled = !wakeLockEnabled;
+    if (wakeLockEnabled) {
+      requestWakeLock();
+    } else {
+      releaseWakeLock();
+    }
+  }
+
   // --- CONFIGURABLE THEME HANDLERS ---
   function switchTheme(themeName) {
-    if (themeName === 'charcoal') {
+    if (themeName === 'light' || !themeName) {
       document.documentElement.removeAttribute('data-theme');
+      themeName = 'light';
     } else {
       document.documentElement.setAttribute('data-theme', themeName);
     }
@@ -610,7 +826,7 @@
         dot.classList.remove('active');
       }
     });
-    localStorage.setItem('study_timer_theme', themeName);
+    localStorage.setItem('study_timer_theme_v4', themeName);
   }
 
   // --- RUNTIME STATE ENGINE ---
@@ -635,9 +851,11 @@
       secondsInput.value = String(localStorage.getItem('study_timer_seconds')).padStart(2, '0');
       syncInputsToDisplay();
     }
-    const savedTheme = localStorage.getItem('study_timer_theme');
+    const savedTheme = localStorage.getItem('study_timer_theme_v4');
     if (savedTheme) {
       switchTheme(savedTheme);
+    } else {
+      switchTheme('light');
     }
   }
 
@@ -679,6 +897,7 @@
     lastTimestamp = 0;
 
     updateUIState();
+    requestWakeLock();
     animationFrameId = requestAnimationFrame(timerLoop);
   }
 
@@ -694,6 +913,7 @@
     isPaused = false;
     lastTimestamp = 0;
     updateUIState();
+    requestWakeLock();
     animationFrameId = requestAnimationFrame(timerLoop);
   }
 
@@ -743,6 +963,10 @@
     btnResume.addEventListener('click', resumeTimer);
     btnReset.addEventListener('click', resetTimer);
 
+    if (wakeLockBtn) {
+      wakeLockBtn.addEventListener('click', toggleWakeLock);
+    }
+
     themeDots.forEach(dot => {
       dot.addEventListener('click', (e) => {
         const selectedTheme = e.target.getAttribute('data-theme-name');
@@ -756,6 +980,31 @@
     if (totalSeconds === 0) syncInputsToDisplay();
 
     requestAnimationFrame(updateLiveClock);
+
+    // Keep screen awake as soon as page appears
+    requestWakeLock();
+
+    // Re-acquire wake lock if tab/window becomes visible or gains focus again
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wakeLockEnabled) {
+        requestWakeLock();
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (wakeLockEnabled && (wakeLock === null || wakeLock.released)) {
+        requestWakeLock();
+      }
+    });
+
+    // Acquire wake lock on user interaction (required by some mobile browsers)
+    ['click', 'touchstart', 'pointerdown', 'keydown'].forEach(eventName => {
+      window.addEventListener(eventName, () => {
+        if (wakeLockEnabled && (wakeLock === null || wakeLock.released)) {
+          requestWakeLock();
+        }
+      }, { passive: true });
+    });
   }
 
   window.addEventListener('DOMContentLoaded', init);
